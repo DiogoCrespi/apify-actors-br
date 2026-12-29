@@ -1,0 +1,28 @@
+{
+    "name": "@apify-actors-br/billing",
+    "version": "1.0.0",
+    "type": "module",
+    "description": "Self-contained Brazilian PIX/BRL billing module (AbacatePay) that backs the gateway KeyStore interface: PIX charge creation, payment verification, webhook-driven API-key activation, and per-plan quota enforcement.",
+    "engines": {
+        "node": ">=22.0.0"
+    },
+    "main": "dist/index.js",
+    "types": "dist/index.d.ts",
+    "exports": {
+        ".": "./dist/index.js"
+    },
+    "dependencies": {},
+    "devDependencies": {
+        "@types/node": "^22.10.0",
+        "typescript": "^5.7.2"
+    },
+    "scripts": {
+        "build": "tsc",
+        "typecheck": "tsc --noEmit",
+        "clean": "rm -rf dist",
+        "test": "node --test test/*.test.mjs",
+        "smoke": "node scripts/smoke.mjs"
+    },
+    "author": "Diogo Crespi",
+    "license": "ISC"
+}

@@ -1,0 +1,25 @@
+{
+    "name": "pncp-licitacoes-brazil",
+    "version": "1.0.0",
+    "type": "module",
+    "description": "Pure-HTTP Apify Actor for scraping official Brazilian public tenders (Licitações & Editais) from PNCP (Portal Nacional de Contratações Públicas) with keyword, state (UF), modality, and estimated value filters.",
+    "engines": {
+        "node": ">=22.0.0"
+    },
+    "dependencies": {
+        "apify": "^3.2.6"
+    },
+    "devDependencies": {
+        "@types/node": "^22.10.0",
+        "typescript": "^5.7.2"
+    },
+    "scripts": {
+        "start": "node dist/main.js",
+        "start:dev": "npm run build && npm start",
+        "build": "tsc",
+        "typecheck": "tsc --noEmit",
+        "clean": "rm -rf dist"
+    },
+    "author": "Diogo Crespi",
+    "license": "ISC"
+}

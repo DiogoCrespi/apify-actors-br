@@ -1,0 +1,14 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Output — Gupy Brazil Job Openings",
+  "description": "Structured Brazilian job listings extracted from Gupy (portal.gupy.io) with workplace type, state, and application links.",
+  "type": "object",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Gupy Brazil Job Openings",
+      "description": "Structured Brazilian job listings extracted from Gupy (portal.gupy.io) with workplace type, state, and application links.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

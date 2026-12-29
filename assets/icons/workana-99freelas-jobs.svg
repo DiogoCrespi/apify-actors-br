@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="96" fill="#B5492A"/>
+  <rect x="36" y="36" width="440" height="440" rx="72" fill="none" stroke="#FBF5EE" stroke-opacity="0.22" stroke-width="4"/>
+  <!-- Briefcase -->
+  <path d="M196 164 V134 C196 122 206 112 218 112 H294 C306 112 316 122 316 134 V164" fill="none" stroke="#FBF5EE" stroke-width="20" stroke-linecap="round"/>
+  <rect x="104" y="164" width="304" height="224" rx="28" fill="#FBF5EE"/>
+  <path d="M104 248 H408" stroke="#B5492A" stroke-width="14"/>
+  <rect x="224" y="226" width="64" height="44" rx="10" fill="#B5492A"/>
+  <!-- Radar signal arcs -->
+  <path d="M332 118 C368 118 396 146 396 182" fill="none" stroke="#F4D39B" stroke-width="14" stroke-linecap="round"/>
+  <path d="M332 82 C388 82 432 126 432 182" fill="none" stroke="#F4D39B" stroke-opacity="0.6" stroke-width="12" stroke-linecap="round"/>
+</svg>

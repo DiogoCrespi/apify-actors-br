@@ -1,0 +1,14 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Output — Enriched Brazilian Companies (CNPJ)",
+  "description": "Structured JSON records of validated and enriched Brazilian CNPJs with QSA partners, CNAE, address, and tax regime.",
+  "type": "object",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Enriched Brazilian Companies (CNPJ)",
+      "description": "Structured JSON records of validated and enriched Brazilian CNPJs with QSA partners, CNAE, address, and tax regime.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

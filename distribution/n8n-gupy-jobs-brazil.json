@@ -1,0 +1,226 @@
+{
+  "name": "Gupy Brazil Jobs Scraper -> Daily Feed",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "36c9b8f5-9698-4da0-b817-92e4f129d853",
+      "name": "When clicking 'Execute workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        260,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/Doid17~gupy-jobs-brazil/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + ($env.APIFY_TOKEN || '<YOUR_APIFY_TOKEN>') }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"searchTerms\": [\n    \"desenvolvedor\",\n    \"analista de dados\"\n  ],\n  \"maxJobsPerTerm\": 30,\n  \"workplaceTypes\": [\n    \"remote\",\n    \"hybrid\"\n  ],\n  \"state\": \"SP\"\n}",
+        "options": {}
+      },
+      "id": "e15e36e0-8208-47d8-b722-5089ea7bff36",
+      "name": "Search Gupy Jobs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        560,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "90eec84f-ae71-4468-b635-b855e2b7eaa1",
+              "name": "name",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "51a40ac0-0416-4255-80e6-1678ade69fbb",
+              "name": "companyName",
+              "value": "={{ $json.companyName }}",
+              "type": "string"
+            },
+            {
+              "id": "7d978f41-4161-4406-8135-c86d949866ac",
+              "name": "city",
+              "value": "={{ $json.city }}",
+              "type": "string"
+            },
+            {
+              "id": "26c285cf-7347-490f-a84a-b5e2b9c94a9b",
+              "name": "state",
+              "value": "={{ $json.state }}",
+              "type": "string"
+            },
+            {
+              "id": "a739a942-aef5-42cb-8780-b1d94a39eff1",
+              "name": "workplaceType",
+              "value": "={{ $json.workplaceType }}",
+              "type": "string"
+            },
+            {
+              "id": "b4cef19f-e429-4689-8b9b-19baadab5a92",
+              "name": "type",
+              "value": "={{ $json.type }}",
+              "type": "string"
+            },
+            {
+              "id": "52799edf-0397-4556-bca5-2f9c7ac3ed25",
+              "name": "isRemote",
+              "value": "={{ $json.isRemote }}",
+              "type": "boolean"
+            },
+            {
+              "id": "4cd25f5d-43e3-47e0-acad-9ce4cd58122f",
+              "name": "publishedDate",
+              "value": "={{ $json.publishedDate }}",
+              "type": "string"
+            },
+            {
+              "id": "931f928e-b5cc-44ac-a92b-e83d4a30d831",
+              "name": "applicationDeadline",
+              "value": "={{ $json.applicationDeadline }}",
+              "type": "string"
+            },
+            {
+              "id": "3724dc81-313e-460b-8c27-642e6be2aae8",
+              "name": "jobUrl",
+              "value": "={{ $json.jobUrl }}",
+              "type": "string"
+            },
+            {
+              "id": "4b4ae0c3-0aa8-48d9-b196-e78a4959fb1a",
+              "name": "searchTerm",
+              "value": "={{ $json.searchTerm }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "20c7104c-9704-481c-802a-2075adc105ba",
+      "name": "Pick key fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        860,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Gupy Jobs Brazil -> Job feed\n\nSearches and paginates Brazilian job openings on **portal.gupy.io** via the Apify Actor `Doid17/gupy-jobs-brazil` (fast, pure-HTTP pagination).\n\nFilter by role / skill, workplace type (remote / hybrid / on-site), contract type and Brazilian state.\n\n**Use case:** build a daily Brazilian job feed, a recruiting radar, a job board backfill, or market/salary research. Swap the Manual Trigger for a Schedule Trigger and send new jobs to Telegram / Discord / a database.",
+        "height": 300,
+        "width": 520,
+        "color": 4
+      },
+      "id": "fb5d45c8-f630-475a-995b-91ca019a9e99",
+      "name": "Sticky Note 9e6f81e9",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 1. Apify token (no secret stored here)\n\nThe HTTP Request node sends `Authorization: Bearer <token>`.\n\nIt reads the environment variable **`APIFY_TOKEN`** automatically (`$env.APIFY_TOKEN`). If that var is not set it falls back to the visible placeholder `<YOUR_APIFY_TOKEN>`, which you must replace.\n\n**Recommended:** set `APIFY_TOKEN` in your n8n environment, **or** replace the Authorization header with an n8n *Header Auth* / *Bearer* credential.\nGet a token at apify.com -> Settings -> Integrations -> API tokens.",
+        "height": 320,
+        "width": 360,
+        "color": 5
+      },
+      "id": "38d3be25-8c13-4d1c-b2c4-3c4e9627d554",
+      "name": "Sticky Note 8220d77a",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 2. Search parameters (edit the JSON body)\n\nOpen the **Search Gupy Jobs** node -> Body:\n- `searchTerms`: array of titles / skills (e.g. desenvolvedor, analista de dados, product manager).\n- `maxJobsPerTerm`: 1-500 unique jobs per term.\n- `workplaceTypes`: any of `remote`, `hybrid`, `on-site`.\n- `jobTypes` (optional): Gupy vacancy codes e.g. `vacancy_type_effective`, `vacancy_type_internship`, `vacancy_type_trainee`.\n- `state`: 2-letter UF (SP, RJ...) or full name (São Paulo).",
+        "height": 340,
+        "width": 360,
+        "color": 6
+      },
+      "id": "c4db2181-e122-42ef-b7b6-8f70c225f6e2",
+      "name": "Sticky Note 87fc5947",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        560,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 3. Output (one item per job)\n\nKey fields mapped by **Pick key fields**:\n`name` (job title), `companyName`, `city`, `state`, `workplaceType`, `type` (contract), `isRemote`, `publishedDate`, `applicationDeadline`, `jobUrl` (direct application link), `careerPageUrl`, `searchTerm`.\n\nBilled per unique job scraped. Connect to Sheets, a DB, Slack or a job-board sync.",
+        "height": 320,
+        "width": 380,
+        "color": 3
+      },
+      "id": "8d0f953a-7a88-40e1-bc3b-99d67d5d8230",
+      "name": "Sticky Note 68cb08d8",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        940,
+        620
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "Search Gupy Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Gupy Jobs": {
+      "main": [
+        [
+          {
+            "node": "Pick key fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1862dd74-09f0-438d-b179-823dc61a21e0",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "tags": []
+}

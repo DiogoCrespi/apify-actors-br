@@ -1,0 +1,30 @@
+{
+  "name": "apify-actors-br-gateway",
+  "version": "1.0.0",
+  "description": "Unified REST + OpenAPI gateway exposing 5 pure-HTTP Brazilian data sources (CNPJ, PNCP licitações, Gupy jobs, QuintoAndar, Workana/99Freelas).",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/index.js",
+    "dev": "node --import tsx/esm src/index.ts",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@fastify/rate-limit": "^10.2.2",
+    "@fastify/swagger": "^9.4.2",
+    "@fastify/swagger-ui": "^5.2.1",
+    "fastify": "^5.2.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  },
+  "author": "Diogo Crespi",
+  "license": "ISC"
+}

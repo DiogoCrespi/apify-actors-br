@@ -1,0 +1,69 @@
+{
+  "actorSpecification": 1,
+  "name": "brazil-cnpj-enricher",
+  "title": "Brazil CNPJ Enricher (Multi-Source Receita Federal Data)",
+  "description": "Enrich Brazilian company records (CNPJ) via pure HTTP with automatic 4-source fallback (BrasilAPI, CNPJ.ws, MinhaReceita, ReceitaWS), check-digit validation, and a unified JSON schema.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "meta": {
+    "templateId": "ts-empty"
+  },
+  "input": "./input_schema.json",
+  "dockerfile": "../Dockerfile",
+  "storages": {
+    "dataset": {
+      "actorSpecification": 1,
+      "title": "Enriched Brazilian Companies (CNPJ)",
+      "views": {
+        "overview": {
+          "title": "Overview",
+          "transformation": {
+            "fields": [
+              "cnpjFormatted",
+              "razaoSocial",
+              "nomeFantasia",
+              "situacaoCadastral",
+              "porte",
+              "capitalSocial",
+              "source"
+            ]
+          },
+          "display": {
+            "component": "table",
+            "properties": {
+              "cnpjFormatted": {
+                "label": "CNPJ",
+                "format": "text"
+              },
+              "razaoSocial": {
+                "label": "Razão Social",
+                "format": "text"
+              },
+              "nomeFantasia": {
+                "label": "Nome Fantasia",
+                "format": "text"
+              },
+              "situacaoCadastral": {
+                "label": "Situação",
+                "format": "text"
+              },
+              "porte": {
+                "label": "Porte",
+                "format": "text"
+              },
+              "capitalSocial": {
+                "label": "Capital Social (BRL)",
+                "format": "number"
+              },
+              "source": {
+                "label": "Source",
+                "format": "text"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "output": "./output_schema.json"
+}

@@ -1,0 +1,7 @@
+{
+  "job-scraped": {
+    "eventTitle": "Freelance project scraped",
+    "eventDescription": "Charged once per unique freelance project extracted from Workana or 99Freelas and saved to the dataset.",
+    "eventPriceUsd": 0.002
+  }
+}

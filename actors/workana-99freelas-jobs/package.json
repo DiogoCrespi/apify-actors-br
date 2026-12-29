@@ -1,0 +1,18 @@
+{
+  "name": "workana-99freelas-jobs",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Pure-HTTP Apify Actor to scrape freelance projects from Workana and 99Freelas (Brazil & LATAM).",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "apify": "^3.2.6"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  }
+}

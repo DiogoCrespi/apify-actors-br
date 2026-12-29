@@ -1,0 +1,7 @@
+{
+    "tender-scraped": {
+        "eventTitle": "Tender Scraped",
+        "eventDescription": "Charged once per Brazilian public tender (licitação/edital) extracted from the official PNCP API and saved to the dataset.",
+        "eventPriceUsd": 0.001
+    }
+}

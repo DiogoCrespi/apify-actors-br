@@ -1,0 +1,7 @@
+{
+    "listing-scraped": {
+        "eventTitle": "Real estate listing scraped",
+        "eventDescription": "Charged for each unique QuintoAndar real estate listing extracted and pushed to the dataset.",
+        "eventPriceUsd": 0.002
+    }
+}

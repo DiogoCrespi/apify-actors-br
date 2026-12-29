@@ -1,0 +1,14 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Output — Workana & 99Freelas Freelance Projects",
+  "description": "Structured freelance project leads extracted from Workana and 99Freelas with budget, proposal counts, and skills.",
+  "type": "object",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Workana & 99Freelas Freelance Projects",
+      "description": "Structured freelance project leads extracted from Workana and 99Freelas with budget, proposal counts, and skills.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

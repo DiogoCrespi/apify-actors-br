@@ -1,0 +1,61 @@
+{
+    "title": "QuintoAndar Brazil Scraper Input",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "listingType": {
+            "title": "Listing Type",
+            "type": "string",
+            "description": "Search for rental properties (rent) or properties for sale (sale).",
+            "enum": ["rent", "sale"],
+            "enumTitles": ["Rent (Alugar)", "Sale (Comprar)"],
+            "default": "rent",
+            "editor": "select"
+        },
+        "locations": {
+            "title": "Locations (City or Neighbourhood Slugs)",
+            "type": "array",
+            "description": "QuintoAndar location slugs such as 'sao-paulo-sp-brasil', 'rio-de-janeiro-rj-brasil', 'curitiba-pr-brasil', or neighbourhood slugs like 'pinheiros-sao-paulo-sp-brasil'.",
+            "editor": "stringList",
+            "default": ["sao-paulo-sp-brasil"],
+            "prefill": ["sao-paulo-sp-brasil"],
+            "items": {
+                "type": "string"
+            }
+        },
+        "maxListingsPerLocation": {
+            "title": "Max Listings per Location",
+            "type": "integer",
+            "description": "Maximum number of unique listings to extract per location slug (1 to 1000).",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 1000
+        },
+        "minPrice": {
+            "title": "Minimum Price (BRL)",
+            "type": "integer",
+            "description": "Optional minimum price filter in BRL (applies to total monthly cost for rent, or sale price for sale).",
+            "minimum": 0
+        },
+        "maxPrice": {
+            "title": "Maximum Price (BRL)",
+            "type": "integer",
+            "description": "Optional maximum price filter in BRL (applies to total monthly cost for rent, or sale price for sale).",
+            "minimum": 0
+        },
+        "minBedrooms": {
+            "title": "Minimum Bedrooms",
+            "type": "integer",
+            "description": "Optional minimum number of bedrooms.",
+            "minimum": 1,
+            "maximum": 10
+        },
+        "furnishedOnly": {
+            "title": "Furnished Only",
+            "type": "boolean",
+            "description": "When enabled, returns only furnished properties (mobiliado).",
+            "default": false
+        }
+    },
+    "required": ["locations"]
+}

@@ -1,0 +1,7 @@
+{
+  "job-scraped": {
+    "eventTitle": "Gupy job scraped",
+    "eventDescription": "Charged once per unique Gupy job opening extracted and saved to the dataset.",
+    "eventPriceUsd": 0.0015
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "actorSpecification": 1,
+  "name": "quintoandar-brazil",
+  "title": "QuintoAndar Brazil Real Estate Scraper",
+  "description": "Fast, pure-HTTP real estate scraper for QuintoAndar Brazil (quintoandar.com.br). Extracts rent and sale listings with full pagination, pricing, condo/IPTU, area, bedrooms, bathrooms, photos, amenities, and direct URLs — no browser required.",
+  "version": "1.0",
+  "meta": {
+    "templateId": "ts-start"
+  },
+  "input": "./input_schema.json",
+  "dockerfile": "../Dockerfile",
+  "storages": {
+    "dataset": {
+      "actorSpecification": 1,
+      "title": "QuintoAndar Brazil Listings",
+      "views": {
+        "overview": {
+          "title": "Listings Overview",
+          "transformation": {
+            "fields": [
+              "id",
+              "listingType",
+              "propertyType",
+              "rentPrice",
+              "salePrice",
+              "condoIptu",
+              "totalCost",
+              "area",
+              "bedrooms",
+              "bathrooms",
+              "parkingSpots",
+              "isFurnished",
+              "neighbourhood",
+              "city",
+              "address",
+              "url"
+            ]
+          },
+          "display": {
+            "component": "table",
+            "properties": {
+              "id": {
+                "label": "ID",
+                "format": "text"
+              },
+              "listingType": {
+                "label": "Type",
+                "format": "text"
+              },
+              "propertyType": {
+                "label": "Property",
+                "format": "text"
+              },
+              "rentPrice": {
+                "label": "Rent (BRL)",
+                "format": "number"
+              },
+              "salePrice": {
+                "label": "Sale (BRL)",
+                "format": "number"
+              },
+              "condoIptu": {
+                "label": "Condo + IPTU",
+                "format": "number"
+              },
+              "totalCost": {
+                "label": "Total Cost",
+                "format": "number"
+              },
+              "area": {
+                "label": "Area (m2)",
+                "format": "number"
+              },
+              "bedrooms": {
+                "label": "Beds",
+                "format": "number"
+              },
+              "bathrooms": {
+                "label": "Baths",
+                "format": "number"
+              },
+              "parkingSpots": {
+                "label": "Parking",
+                "format": "number"
+              },
+              "isFurnished": {
+                "label": "Furnished",
+                "format": "boolean"
+              },
+              "neighbourhood": {
+                "label": "Neighbourhood",
+                "format": "text"
+              },
+              "city": {
+                "label": "City",
+                "format": "text"
+              },
+              "address": {
+                "label": "Address",
+                "format": "text"
+              },
+              "url": {
+                "label": "URL",
+                "format": "link"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "output": "./output_schema.json"
+}

@@ -1,0 +1,22 @@
+{
+    "name": "quintoandar-brazil",
+    "version": "1.0.0",
+    "type": "module",
+    "description": "Pure-HTTP Apify Actor to scrape real estate listings (rent and sale) from QuintoAndar Brazil.",
+    "engines": {
+        "node": ">=20.0.0"
+    },
+    "scripts": {
+        "build": "tsc",
+        "start": "npm run build && node dist/main.js",
+        "start:prod": "node dist/main.js",
+        "typecheck": "tsc --noEmit"
+    },
+    "dependencies": {
+        "apify": "^3.4.2"
+    },
+    "devDependencies": {
+        "@types/node": "^22.10.0",
+        "typescript": "^5.7.2"
+    }
+}

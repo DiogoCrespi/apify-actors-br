@@ -1,0 +1,7 @@
+{
+    "cnpj-enriched": {
+        "eventTitle": "CNPJ Enriched",
+        "eventDescription": "Charged once per Brazilian CNPJ successfully validated and enriched with Receita Federal company data. Never charged for invalid CNPJs or lookup failures.",
+        "eventPriceUsd": 0.002
+    }
+}

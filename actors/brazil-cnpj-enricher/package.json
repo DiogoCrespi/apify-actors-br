@@ -1,0 +1,25 @@
+{
+    "name": "brazil-cnpj-enricher",
+    "version": "1.0.0",
+    "type": "module",
+    "description": "High-speed, pure-HTTP Apify Actor for enriching Brazilian company data (CNPJ) with multi-source automatic fallback, check-digit validation, and normalized JSON output.",
+    "engines": {
+        "node": ">=22.0.0"
+    },
+    "dependencies": {
+        "apify": "^3.2.6"
+    },
+    "devDependencies": {
+        "@types/node": "^22.10.0",
+        "typescript": "^5.7.2"
+    },
+    "scripts": {
+        "start": "node dist/main.js",
+        "start:dev": "npm run build && npm start",
+        "build": "tsc",
+        "typecheck": "tsc --noEmit",
+        "clean": "rm -rf dist"
+    },
+    "author": "Diogo Crespi",
+    "license": "ISC"
+}

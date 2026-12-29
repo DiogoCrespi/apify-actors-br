@@ -1,0 +1,226 @@
+{
+  "name": "Brazil Public Tenders (PNCP Licitações) Monitor",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "93635d41-9ab8-4f15-9b04-c48bf33e9a74",
+      "name": "When clicking 'Execute workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        260,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/Doid17~pncp-licitacoes-brazil/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + ($env.APIFY_TOKEN || '<YOUR_APIFY_TOKEN>') }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"daysBack\": 7,\n  \"modalidades\": [\n    6,\n    8\n  ],\n  \"uf\": \"SP\",\n  \"keywords\": [\n    \"software\",\n    \"licenciamento\",\n    \"tecnologia da informacao\"\n  ],\n  \"minEstimatedValue\": 50000,\n  \"maxItems\": 50,\n  \"maxPagesPerModalidade\": 60\n}",
+        "options": {}
+      },
+      "id": "1c36be5a-7018-43c9-ad47-f418b4cf60e6",
+      "name": "Run PNCP Actor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        560,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1c5acb2b-c63c-480a-bec8-4056db89d754",
+              "name": "numeroControlePNCP",
+              "value": "={{ $json.numeroControlePNCP }}",
+              "type": "string"
+            },
+            {
+              "id": "a43195e6-7a18-4caa-9328-74db859963c0",
+              "name": "objetoCompra",
+              "value": "={{ $json.objetoCompra }}",
+              "type": "string"
+            },
+            {
+              "id": "720cbbbc-beb2-4c84-ab89-f3339ba0e3a8",
+              "name": "modalidadeNome",
+              "value": "={{ $json.modalidadeNome }}",
+              "type": "string"
+            },
+            {
+              "id": "7c96e515-2f49-443e-a0cf-a5d5f29191ce",
+              "name": "situacaoCompraNome",
+              "value": "={{ $json.situacaoCompraNome }}",
+              "type": "string"
+            },
+            {
+              "id": "bcce1194-287f-44c4-904a-a2e541e3b470",
+              "name": "valorTotalEstimado",
+              "value": "={{ $json.valorTotalEstimado }}",
+              "type": "number"
+            },
+            {
+              "id": "7f23aeed-4cad-4189-ba48-c9d54cd757e9",
+              "name": "dataAberturaProposta",
+              "value": "={{ $json.dataAberturaProposta }}",
+              "type": "string"
+            },
+            {
+              "id": "decbafcc-889d-4cff-b20a-9e5007040028",
+              "name": "dataEncerramentoProposta",
+              "value": "={{ $json.dataEncerramentoProposta }}",
+              "type": "string"
+            },
+            {
+              "id": "23f769b7-abd0-4744-b870-8c48ed0ef624",
+              "name": "orgaoRazaoSocial",
+              "value": "={{ $json.orgaoRazaoSocial }}",
+              "type": "string"
+            },
+            {
+              "id": "763fbffe-f4ab-4f7d-aefc-5bca28ccbb2e",
+              "name": "municipioNome",
+              "value": "={{ $json.municipioNome }}",
+              "type": "string"
+            },
+            {
+              "id": "e0e31a6f-07cf-4518-a236-8a6469369738",
+              "name": "ufSigla",
+              "value": "={{ $json.ufSigla }}",
+              "type": "string"
+            },
+            {
+              "id": "307108eb-266d-4127-8801-9bb823cd2ce3",
+              "name": "pncpUrl",
+              "value": "={{ $json.pncpUrl }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "73f19580-3855-4f83-af31-d53ec5c3adb5",
+      "name": "Pick key fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        860,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Brazil Public Tenders (PNCP Licitações) -> Alerts\n\nPulls official Brazilian government procurement notices (licitações / editais) from the **PNCP** open API (pncp.gov.br) via the Apify Actor `Doid17/pncp-licitacoes-brazil`.\n\n**Use case:** daily monitoring of new public tenders by state (UF), procurement modality (Pregão Eletrônico, Dispensa...), keyword and minimum value — ideal for companies that sell to the public sector and need early-bid alerts.\n\nRun this manually to test, then swap the Manual Trigger for a **Schedule Trigger** (e.g. every weekday 07:00 BRT) and route the output to Slack / e-mail / a CRM.",
+        "height": 300,
+        "width": 520,
+        "color": 4
+      },
+      "id": "535ed0a6-6843-40fe-bb89-461636d54b2a",
+      "name": "Sticky Note 4dcc585f",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 1. Apify token (no secret stored here)\n\nThe HTTP Request node sends `Authorization: Bearer <token>`.\n\nIt reads the environment variable **`APIFY_TOKEN`** automatically (`$env.APIFY_TOKEN`). If that var is not set it falls back to the visible placeholder `<YOUR_APIFY_TOKEN>`, which you must replace.\n\n**Recommended:** set `APIFY_TOKEN` in your n8n environment, **or** replace the Authorization header with an n8n *Header Auth* / *Bearer* credential.\nGet a token at apify.com -> Settings -> Integrations -> API tokens.",
+        "height": 320,
+        "width": 360,
+        "color": 5
+      },
+      "id": "182c7d68-e2d5-4f1d-b4f8-cd4f8c3f6532",
+      "name": "Sticky Note aa158746",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 2. Query parameters (edit the JSON body)\n\nOpen the **Run PNCP Actor** node -> Body:\n- `daysBack`: publication window (1-365). Ignore with explicit `dataInicial`/`dataFinal` (YYYYMMDD).\n- `modalidades`: PNCP codes. 6 = Pregão Eletrônico, 8 = Dispensa, 4 = Concorrência...\n- `uf`: 2-letter state (SP, RJ, MG...) or \"\" for all Brazil.\n- `keywords`: accent/case-insensitive match on the tender object.\n- `minEstimatedValue` / `maxEstimatedValue`: value range in BRL.\n- `maxItems`: cap on saved tenders (billed per tender scraped).",
+        "height": 320,
+        "width": 360,
+        "color": 6
+      },
+      "id": "b028ae67-bd4e-4f9a-a637-b7307ebc559d",
+      "name": "Sticky Note f2109730",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        560,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 3. Output (one item per tender)\n\nKey fields mapped by the **Pick key fields** node:\n`numeroControlePNCP`, `objetoCompra`, `modalidadeNome`, `situacaoCompraNome`, `valorTotalEstimado` (BRL), `dataAberturaProposta`, `dataEncerramentoProposta`, `orgaoRazaoSocial`, `municipioNome`, `ufSigla`, `pncpUrl` (direct PNCP link), `linkSistemaOrigem`, `matchedKeywords`.\n\nConnect the last node to Google Sheets, Postgres, Slack or e-mail.",
+        "height": 320,
+        "width": 380,
+        "color": 3
+      },
+      "id": "605f1503-8ae5-45f2-8e99-2e5e3f630d24",
+      "name": "Sticky Note 2182003a",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        940,
+        620
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "Run PNCP Actor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run PNCP Actor": {
+      "main": [
+        [
+          {
+            "node": "Pick key fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "2f103bde-a385-404d-997c-c534d7f429a0",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "tags": []
+}

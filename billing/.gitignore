@@ -1,0 +1,14 @@
+# secrets — never commit
+.env
+.env.*
+!.env.example
+
+# build output
+dist/
+*.tsbuildinfo
+
+# dependencies
+node_modules/
+
+# local billing persistence (API keys, charge mappings) — never commit
+data/

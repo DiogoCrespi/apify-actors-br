@@ -1,0 +1,79 @@
+{
+  "actorSpecification": 1,
+  "name": "pncp-licitacoes-brazil",
+  "title": "PNCP Licitações Brazil (Official Public Tenders Scraper)",
+  "description": "Extract Brazilian government public tenders (editais, pregões eletrônicos, dispensas de licitação) directly from the official PNCP open API (pncp.gov.br) with pure HTTP, accent-insensitive keyword matching, UF and value filtering.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "meta": {
+    "templateId": "ts-empty"
+  },
+  "input": "./input_schema.json",
+  "dockerfile": "../Dockerfile",
+  "storages": {
+    "dataset": {
+      "actorSpecification": 1,
+      "title": "PNCP Public Tenders (Licitações)",
+      "views": {
+        "overview": {
+          "title": "Overview",
+          "transformation": {
+            "fields": [
+              "numeroControlePNCP",
+              "modalidadeNome",
+              "ufSigla",
+              "municipioNome",
+              "orgaoRazaoSocial",
+              "objetoCompra",
+              "valorTotalEstimado",
+              "dataPublicacaoPncp",
+              "pncpUrl"
+            ]
+          },
+          "display": {
+            "component": "table",
+            "properties": {
+              "numeroControlePNCP": {
+                "label": "PNCP ID",
+                "format": "text"
+              },
+              "modalidadeNome": {
+                "label": "Modalidade",
+                "format": "text"
+              },
+              "ufSigla": {
+                "label": "UF",
+                "format": "text"
+              },
+              "municipioNome": {
+                "label": "Município",
+                "format": "text"
+              },
+              "orgaoRazaoSocial": {
+                "label": "Órgão",
+                "format": "text"
+              },
+              "objetoCompra": {
+                "label": "Objeto",
+                "format": "text"
+              },
+              "valorTotalEstimado": {
+                "label": "Valor Estimado (BRL)",
+                "format": "number"
+              },
+              "dataPublicacaoPncp": {
+                "label": "Publicação",
+                "format": "date"
+              },
+              "pncpUrl": {
+                "label": "Edital URL",
+                "format": "link"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "output": "./output_schema.json"
+}

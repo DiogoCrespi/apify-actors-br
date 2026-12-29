@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="96" fill="#A65E18"/>
+  <rect x="36" y="36" width="440" height="440" rx="72" fill="none" stroke="#FAF4E8" stroke-opacity="0.22" stroke-width="4"/>
+  <!-- House roof & structure -->
+  <path d="M96 244 L256 108 L416 244" fill="none" stroke="#FAF4E8" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M144 232 V384 C144 396 154 406 166 406 H346 C358 406 368 396 368 384 V232 L256 138 Z" fill="#FAF4E8"/>
+  <rect x="220" y="294" width="72" height="112" rx="10" fill="#A65E18"/>
+  <rect x="176" y="220" width="48" height="48" rx="8" fill="#A65E18"/>
+  <rect x="288" y="220" width="48" height="48" rx="8" fill="#A65E18"/>
+</svg>

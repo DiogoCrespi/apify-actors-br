@@ -1,0 +1,64 @@
+{
+  "title": "Gupy Jobs Brazil Scraper Input",
+  "description": "Search and paginate Brazilian job openings on portal.gupy.io with workplace, contract type, and state filters.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "searchTerms": {
+      "title": "Search terms",
+      "type": "array",
+      "description": "List of job titles, roles, or skills to search on Gupy (e.g., desenvolvedor, analista de dados, product manager).",
+      "default": ["desenvolvedor"],
+      "prefill": ["desenvolvedor"],
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      }
+    },
+    "maxJobsPerTerm": {
+      "title": "Max jobs per search term",
+      "type": "integer",
+      "description": "Maximum number of unique jobs to fetch per search term (1 to 500).",
+      "default": 30,
+      "minimum": 1,
+      "maximum": 500
+    },
+    "workplaceTypes": {
+      "title": "Workplace types (optional)",
+      "type": "array",
+      "description": "Filter by work modality: remote, hybrid, or on-site.",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": ["remote", "hybrid", "on-site"]
+      },
+      "uniqueItems": true
+    },
+    "jobTypes": {
+      "title": "Job / contract types (optional)",
+      "type": "array",
+      "description": "Optional Gupy vacancy type codes (e.g., vacancy_type_effective, vacancy_type_internship, vacancy_type_trainee, vacancy_legal_entity, vacancy_type_temporary, vacancy_type_apprentice, vacancy_type_talent_pool).",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": [
+          "vacancy_type_effective",
+          "vacancy_type_internship",
+          "vacancy_type_trainee",
+          "vacancy_legal_entity",
+          "vacancy_type_temporary",
+          "vacancy_type_apprentice",
+          "vacancy_type_talent_pool"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "state": {
+      "title": "Brazilian state (optional)",
+      "type": "string",
+      "description": "Filter by Brazilian state using either the 2-letter UF code (e.g., SP, RJ, MG, PR, RS) or full Portuguese name (e.g., São Paulo).",
+      "editor": "textfield"
+    }
+  },
+  "required": ["searchTerms"]
+}

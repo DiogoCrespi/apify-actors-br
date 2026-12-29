@@ -1,0 +1,14 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Output — PNCP Public Tenders (Licitações)",
+  "description": "Structured Brazilian government public tenders extracted from the official PNCP open API.",
+  "type": "object",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "PNCP Public Tenders (Licitações)",
+      "description": "Structured Brazilian government public tenders extracted from the official PNCP open API.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

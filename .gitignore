@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+tmp_test_storage/
+storage/
+billing/data/
+*.log
+PUBLISH_RUNBOOK.md

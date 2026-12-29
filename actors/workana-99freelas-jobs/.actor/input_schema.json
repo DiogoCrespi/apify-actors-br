@@ -1,0 +1,69 @@
+{
+  "title": "Workana & 99Freelas Jobs Scraper Input",
+  "description": "Configure sources, categories, keyword filters, and proposal limits to scrape fresh freelance projects from Workana and 99Freelas.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "sources": {
+      "title": "Sources",
+      "type": "array",
+      "description": "Freelance platforms to scrape.",
+      "default": ["workana", "99freelas"],
+      "prefill": ["workana", "99freelas"],
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": ["workana", "99freelas"]
+      },
+      "uniqueItems": true
+    },
+    "maxPagesPerSource": {
+      "title": "Max pages per source",
+      "type": "integer",
+      "description": "Maximum number of listing pages to fetch per selected source (1 to 10).",
+      "default": 2,
+      "minimum": 1,
+      "maximum": 10
+    },
+    "keywords": {
+      "title": "Keywords filter (optional)",
+      "type": "array",
+      "description": "Case-insensitive and accent-insensitive keywords. When provided, only projects matching at least one keyword in title, description, or skills are returned.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      }
+    },
+    "maxProposals": {
+      "title": "Max proposals (optional)",
+      "type": "integer",
+      "description": "Filter projects with at most this number of proposals (great for finding low-competition freelance leads).",
+      "minimum": 0
+    },
+    "workanaCategory": {
+      "title": "Workana category",
+      "type": "string",
+      "description": "Workana category slug (e.g., it-programming, design-multimedia, writing-translation, sales-marketing, engineering-manufacturing, finance-management, legal, admin-support).",
+      "default": "it-programming",
+      "prefill": "it-programming",
+      "editor": "textfield"
+    },
+    "workanaLanguage": {
+      "title": "Workana language",
+      "type": "string",
+      "description": "Workana project language filter (pt, es, en, or empty for all).",
+      "default": "pt",
+      "prefill": "pt",
+      "editor": "textfield"
+    },
+    "freelasCategory": {
+      "title": "99Freelas category",
+      "type": "string",
+      "description": "99Freelas category slug (e.g., web-mobile-e-software, design-e-criacao, escrita, vendas-e-marketing, engenharia-e-arquitetura, administracao-e-contabilidade).",
+      "default": "web-mobile-e-software",
+      "prefill": "web-mobile-e-software",
+      "editor": "textfield"
+    }
+  },
+  "required": []
+}

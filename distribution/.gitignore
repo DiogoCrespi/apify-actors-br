@@ -1,0 +1,8 @@
+# Never commit secrets or local throwaway files
+.env
+*.env
+*.local
+*.log
+*.tmp
+node_modules/
+.DS_Store

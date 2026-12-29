@@ -1,0 +1,41 @@
+{
+  "actorSpecification": 1,
+  "name": "workana-99freelas-jobs",
+  "title": "Workana & 99Freelas Freelance Jobs Scraper (LATAM / Brazil)",
+  "description": "Fast, pure-HTTP scraper for freelance projects on Workana and 99Freelas (Brazil & LATAM). Filters by keywords and proposal count, calculates competition level, and deduplicates across sources with zero browser overhead.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "meta": {
+    "templateId": "ts-empty"
+  },
+  "input": "./input_schema.json",
+  "dockerfile": "../Dockerfile",
+  "storages": {
+    "dataset": {
+      "actorSpecification": 1,
+      "title": "Freelance Projects",
+      "views": {
+        "overview": {
+          "title": "Overview",
+          "transformation": {
+            "fields": [
+              "source",
+              "title",
+              "budget",
+              "proposalsCount",
+              "competitionLevel",
+              "skills",
+              "country",
+              "publishedText",
+              "url"
+            ]
+          },
+          "display": {
+            "component": "table"
+          }
+        }
+      }
+    }
+  },
+  "output": "./output_schema.json"
+}

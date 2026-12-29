@@ -1,0 +1,14 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Output — QuintoAndar Brazil Real Estate Listings",
+  "description": "Structured rental and sale property listings from QuintoAndar with prices, condo/IPTU, area, bedrooms, photos, and URLs.",
+  "type": "object",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "QuintoAndar Brazil Real Estate Listings",
+      "description": "Structured rental and sale property listings from QuintoAndar with prices, condo/IPTU, area, bedrooms, photos, and URLs.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

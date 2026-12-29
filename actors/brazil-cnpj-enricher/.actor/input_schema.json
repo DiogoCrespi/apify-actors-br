@@ -1,0 +1,43 @@
+{
+    "title": "Brazil CNPJ Enricher Input",
+    "description": "Provide a list of Brazilian CNPJ numbers (formatted or digits-only) to enrich with official Receita Federal company data.",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "cnpjs": {
+            "title": "CNPJ list",
+            "type": "array",
+            "description": "List of Brazilian CNPJs to enrich. Accepts formatted strings (e.g. 18.236.120/0001-58) or raw 14-digit strings (e.g. 18236120000158). Duplicates are automatically removed and check digits are validated before querying.",
+            "editor": "stringList",
+            "prefill": [
+                "00.000.000/0001-91",
+                "18.236.120/0001-58",
+                "33.000.167/0001-01"
+            ],
+            "minItems": 1
+        },
+        "concurrency": {
+            "title": "Concurrency",
+            "type": "integer",
+            "description": "Number of concurrent workers querying the CNPJ APIs. Keep between 1 and 5 to avoid hitting public API rate limits.",
+            "default": 2,
+            "minimum": 1,
+            "maximum": 5
+        },
+        "delayMs": {
+            "title": "Delay between requests (ms)",
+            "type": "integer",
+            "description": "Delay in milliseconds applied between consecutive requests per worker.",
+            "default": 350,
+            "minimum": 0,
+            "maximum": 10000
+        },
+        "includeFailedRecords": {
+            "title": "Include failed/invalid CNPJs in dataset",
+            "type": "boolean",
+            "description": "When enabled, invalid or unresolvable CNPJs are also pushed to the dataset with an error field (they are never charged). When disabled (default), only successfully enriched companies are written to the dataset and a failure summary is stored in the Key-Value Store under SUMMARY.",
+            "default": false
+        }
+    },
+    "required": ["cnpjs"]
+}

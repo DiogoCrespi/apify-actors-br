@@ -1,0 +1,40 @@
+{
+  "actorSpecification": 1,
+  "name": "gupy-jobs-brazil",
+  "title": "Gupy Jobs Brazil Scraper (portal.gupy.io)",
+  "description": "Fast, pure-HTTP scraper for Brazilian job openings on Gupy (portal.gupy.io). Supports multi-term search, full pagination beyond the first 12 results, workplace filters (remote, hybrid, on-site), job types, and Brazilian state filtering (UF or full name).",
+  "version": "1.0",
+  "buildTag": "latest",
+  "meta": {
+    "templateId": "ts-empty"
+  },
+  "input": "./input_schema.json",
+  "dockerfile": "../Dockerfile",
+  "storages": {
+    "dataset": {
+      "actorSpecification": 1,
+      "title": "Gupy Brazil Jobs",
+      "views": {
+        "overview": {
+          "title": "Overview",
+          "transformation": {
+            "fields": [
+              "name",
+              "companyName",
+              "workplaceType",
+              "city",
+              "state",
+              "type",
+              "publishedDate",
+              "jobUrl"
+            ]
+          },
+          "display": {
+            "component": "table"
+          }
+        }
+      }
+    }
+  },
+  "output": "./output_schema.json"
+}

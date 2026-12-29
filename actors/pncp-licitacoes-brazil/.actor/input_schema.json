@@ -1,0 +1,91 @@
+{
+    "title": "PNCP Licitações Brazil Input",
+    "description": "Configure date window, procurement modalities, Brazilian state (UF), keywords, and estimated value thresholds to extract official public tenders from PNCP.",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "daysBack": {
+            "title": "Days back (automatic window)",
+            "type": "integer",
+            "description": "Number of days back from today (Brasília time, UTC-3) to query when dataInicial/dataFinal are not explicitly provided.",
+            "default": 7,
+            "minimum": 0,
+            "maximum": 365
+        },
+        "dataInicial": {
+            "title": "Start date (YYYYMMDD)",
+            "type": "string",
+            "description": "Optional explicit publication start date in YYYYMMDD format (e.g. 20261201). Overrides daysBack when provided.",
+            "editor": "textfield",
+            "pattern": "^\\d{8}$"
+        },
+        "dataFinal": {
+            "title": "End date (YYYYMMDD)",
+            "type": "string",
+            "description": "Optional explicit publication end date in YYYYMMDD format (e.g. 20261228). Defaults to today (UTC-3) if omitted.",
+            "editor": "textfield",
+            "pattern": "^\\d{8}$"
+        },
+        "modalidades": {
+            "title": "PNCP Modality codes",
+            "type": "array",
+            "description": "Official PNCP codigoModalidadeContratacao codes. Common codes: 1 = Leilão Eletrônico, 4 = Concorrência Eletrônica, 5 = Concorrência Presencial, 6 = Pregão Eletrônico, 7 = Pregão Presencial, 8 = Dispensa de Licitação, 9 = Inexigibilidade, 12 = Credenciamento, 13 = Leilão Presencial.",
+            "editor": "json",
+            "default": [6, 8],
+            "prefill": [6, 8],
+            "items": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 20
+            }
+        },
+        "uf": {
+            "title": "State (UF)",
+            "type": "string",
+            "description": "Optional 2-letter Brazilian state code sent natively to the PNCP API (e.g. SP, PR, RJ, MG, RS, DF).",
+            "editor": "select",
+            "enum": [
+                "",
+                "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO",
+                "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI",
+                "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO"
+            ],
+            "default": ""
+        },
+        "keywords": {
+            "title": "Keywords filter (accent & case insensitive)",
+            "type": "array",
+            "description": "Optional list of keywords matched against objetoCompra and informacaoComplementar (normalized for accents and case). A tender matches if ANY keyword is found.",
+            "editor": "stringList",
+            "default": []
+        },
+        "minEstimatedValue": {
+            "title": "Minimum estimated value (BRL)",
+            "type": "number",
+            "description": "Optional minimum valorTotalEstimado in Brazilian Reais (BRL).",
+            "minimum": 0
+        },
+        "maxEstimatedValue": {
+            "title": "Maximum estimated value (BRL)",
+            "type": "number",
+            "description": "Optional maximum valorTotalEstimado in Brazilian Reais (BRL).",
+            "minimum": 0
+        },
+        "maxItems": {
+            "title": "Maximum tenders to extract",
+            "type": "integer",
+            "description": "Maximum number of matching tender records to save to the dataset.",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 2000
+        },
+        "maxPagesPerModalidade": {
+            "title": "Max API pages scanned per modality",
+            "type": "integer",
+            "description": "Safety cap on API pages (50 records/page) scanned per modality when local filters (keywords/value) are active.",
+            "default": 60,
+            "minimum": 1,
+            "maximum": 500
+        }
+    }
+}

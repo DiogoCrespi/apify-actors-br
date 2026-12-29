@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="96" fill="#193E54"/>
+  <rect x="36" y="36" width="440" height="440" rx="72" fill="none" stroke="#DFC48D" stroke-opacity="0.24" stroke-width="4"/>
+  <!-- Official tender document -->
+  <path d="M132 104 H304 L364 164 V392 C364 402 356 410 346 410 H132 C122 410 114 402 114 392 V122 C114 112 122 104 132 104 Z" fill="#F8F5EE"/>
+  <path d="M304 104 V164 H364 Z" fill="#D6CBB8"/>
+  <rect x="150" y="182" width="128" height="18" rx="9" fill="#193E54"/>
+  <rect x="150" y="220" width="176" height="14" rx="7" fill="#193E54" fill-opacity="0.45"/>
+  <rect x="150" y="250" width="152" height="14" rx="7" fill="#193E54" fill-opacity="0.45"/>
+  <rect x="150" y="280" width="112" height="14" rx="7" fill="#193E54" fill-opacity="0.45"/>
+  <!-- Seal -->
+  <circle cx="344" cy="336" r="68" fill="#C9922E"/>
+  <circle cx="344" cy="336" r="48" fill="none" stroke="#F8F5EE" stroke-width="6" stroke-dasharray="10 8"/>
+  <path d="M322 336 H366 M344 314 V358" stroke="#F8F5EE" stroke-width="12" stroke-linecap="round"/>
+</svg>
