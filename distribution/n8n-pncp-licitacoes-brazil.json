@@ -8,7 +8,7 @@
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        260,
+        200,
         400
       ]
     },
@@ -35,7 +35,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        560,
+        700,
         400
       ]
     },
@@ -120,7 +120,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        860,
+        1200,
         400
       ]
     },
@@ -187,10 +187,115 @@
         940,
         620
       ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b8ac5252-908f-48a9-b293-4657be62c87f",
+              "name": "daysBack",
+              "value": 7,
+              "type": "number"
+            },
+            {
+              "id": "f31caf10-9af7-4b3b-a49e-dafd653b71ad",
+              "name": "uf",
+              "value": "SP",
+              "type": "string"
+            },
+            {
+              "id": "e4797c2d-f7c7-4527-a5b4-41f60ca376d9",
+              "name": "minEstimatedValue",
+              "value": 50000,
+              "type": "number"
+            },
+            {
+              "id": "eee6afe5-381d-4f0b-90fe-72ad1eda20dd",
+              "name": "maxItems",
+              "value": 50,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d7f6122e-2cfc-4aa7-ab5b-8d242170c2e2",
+      "name": "Configure Parameters",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        450,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "72835caa-5c98-4786-a588-ec8f072d22e2",
+              "leftValue": "={{ $json.numeroControlePNCP }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c2103a6b-61f2-4ae9-afe9-8a62fd4e8fed",
+      "name": "Filter Valid Records",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        950,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "toCsv",
+        "options": {
+          "fileName": "pncp-tenders.csv",
+          "headerRow": true
+        }
+      },
+      "id": "5a3886bd-37e8-413c-be84-89e175f087d1",
+      "name": "Export CSV Report",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1450,
+        400
+      ]
     }
   ],
   "connections": {
     "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "Configure Parameters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configure Parameters": {
       "main": [
         [
           {
@@ -205,7 +310,29 @@
       "main": [
         [
           {
+            "node": "Filter Valid Records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Valid Records": {
+      "main": [
+        [
+          {
             "node": "Pick key fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick key fields": {
+      "main": [
+        [
+          {
+            "node": "Export CSV Report",
             "type": "main",
             "index": 0
           }

@@ -8,7 +8,7 @@
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        260,
+        200,
         400
       ]
     },
@@ -35,7 +35,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        560,
+        700,
         400
       ]
     },
@@ -120,7 +120,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        860,
+        1200,
         400
       ]
     },
@@ -187,10 +187,103 @@
         940,
         620
       ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "08408c10-7b02-43e6-9578-d38c2323be7f",
+              "name": "concurrency",
+              "value": 2,
+              "type": "number"
+            },
+            {
+              "id": "e0c8e5be-a1f6-4c2f-ab91-216221b23028",
+              "name": "delayMs",
+              "value": 350,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d97d38b9-da85-4ace-9274-a13264a06a5a",
+      "name": "Configure Parameters",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        450,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "01bd503f-d472-43e0-9179-70ff0627c1de",
+              "leftValue": "={{ $json.cnpjFormatted }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c508dbf5-456e-4ed0-b21b-b9cdd25c1824",
+      "name": "Filter Valid Records",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        950,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "toCsv",
+        "options": {
+          "fileName": "cnpj-enriched.csv",
+          "headerRow": true
+        }
+      },
+      "id": "d9f7733d-9f9a-4528-af52-8b9104350891",
+      "name": "Export CSV Report",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1450,
+        400
+      ]
     }
   ],
   "connections": {
     "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "Configure Parameters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configure Parameters": {
       "main": [
         [
           {
@@ -205,7 +298,29 @@
       "main": [
         [
           {
+            "node": "Filter Valid Records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Valid Records": {
+      "main": [
+        [
+          {
             "node": "Pick key fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick key fields": {
+      "main": [
+        [
+          {
+            "node": "Export CSV Report",
             "type": "main",
             "index": 0
           }
