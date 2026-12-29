@@ -11,12 +11,17 @@ import { searchQuintoAndar } from './engines/quintoandar.js';
 import { fetchJobs } from './engines/jobs.js';
 
 const API_KEY_HEADER = 'x-api-key';
+const RAPIDAPI_PROXY_SECRET_HEADER = 'x-rapidapi-proxy-secret';
 
-function getApiKey(req: FastifyRequest): string | undefined {
-    const raw = req.headers[API_KEY_HEADER];
+function readHeader(req: FastifyRequest, name: string): string | undefined {
+    const raw = req.headers[name];
     if (typeof raw === 'string' && raw.trim()) return raw.trim();
     if (Array.isArray(raw) && raw[0]?.trim()) return raw[0].trim();
     return undefined;
+}
+
+function getApiKey(req: FastifyRequest): string | undefined {
+    return readHeader(req, API_KEY_HEADER) ?? readHeader(req, RAPIDAPI_PROXY_SECRET_HEADER);
 }
 
 export interface BuildServerOptions {
@@ -68,9 +73,21 @@ export async function buildServer(opts: BuildServerOptions = {}): Promise<Fastif
         },
     });
 
-    await app.register(swaggerUi, {
-        routePrefix: '/docs',
-        uiConfig: { docExpansion: 'list', deepLinking: true },
+    const exposeDocs = process.env.EXPOSE_DOCS === 'true' || (process.env.NODE_ENV ?? 'development') !== 'production';
+    if (exposeDocs) {
+        await app.register(swaggerUi, {
+            routePrefix: '/docs',
+            uiConfig: { docExpansion: 'list', deepLinking: true },
+        });
+    }
+
+    // ------------------------------------------------------ Security headers
+    app.addHook('onSend', async (_req, reply, payload) => {
+        reply.header('X-Content-Type-Options', 'nosniff');
+        reply.header('X-Frame-Options', 'DENY');
+        reply.header('Referrer-Policy', 'no-referrer');
+        reply.header('Cache-Control', 'no-store');
+        return payload;
     });
 
     // ------------------------------------------------------------ Rate limit
@@ -120,9 +137,10 @@ export async function buildServer(opts: BuildServerOptions = {}): Promise<Fastif
     app.setErrorHandler((err: Error & { statusCode?: number }, req, reply) => {
         const status = err.statusCode && err.statusCode >= 400 ? err.statusCode : 502;
         req.log.error({ err }, 'request failed');
+        const isProd = (process.env.NODE_ENV ?? 'development') === 'production';
         reply.code(status).send({
-            error: status === 400 ? 'bad_request' : 'upstream_error',
-            message: err.message,
+            error: status === 400 ? 'bad_request' : status === 429 ? 'rate_limited' : 'upstream_error',
+            message: isProd && status >= 500 ? 'Upstream data source error. Please retry.' : err.message,
         });
     });
 
@@ -438,8 +456,10 @@ export async function buildServer(opts: BuildServerOptions = {}): Promise<Fastif
             }),
     );
 
-    // Expose the raw OpenAPI document at /openapi.json
-    app.get('/openapi.json', { schema: { hide: true } as never }, async () => app.swagger());
+    // Expose the raw OpenAPI document at /openapi.json only when docs are enabled
+    if (exposeDocs) {
+        app.get('/openapi.json', { schema: { hide: true } as never }, async () => app.swagger());
+    }
 
     return app;
 }

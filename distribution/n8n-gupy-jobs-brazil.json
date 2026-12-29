@@ -3,12 +3,43 @@
   "nodes": [
     {
       "parameters": {},
-      "id": "36c9b8f5-9698-4da0-b817-92e4f129d853",
+      "id": "c3e5a7df-e6bd-4f4a-bd7e-a2b4d6f8e0bd",
       "name": "When clicking 'Execute workflow'",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
         200,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e5a7c9fb-a8df-4b6c-bf9a-c4d6f8b0a2df",
+              "name": "maxJobsPerTerm",
+              "value": 30,
+              "type": "number"
+            },
+            {
+              "id": "f6b8d0ac-b9ea-4c7d-ba0b-d5e7a9c1b3ea",
+              "name": "state",
+              "value": "SP",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d4f6b8ea-f7ce-4a5b-be8f-b3c5e7a9f1ce",
+      "name": "Configure Parameters",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        450,
         400
       ]
     },
@@ -27,195 +58,15 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\n  \"searchTerms\": [\n    \"desenvolvedor\",\n    \"analista de dados\"\n  ],\n  \"maxJobsPerTerm\": 30,\n  \"workplaceTypes\": [\n    \"remote\",\n    \"hybrid\"\n  ],\n  \"state\": \"SP\"\n}",
+        "jsonBody": "={\n  \"searchTerms\": [\n    \"software engineer\",\n    \"data analyst\"\n  ],\n  \"maxJobsPerTerm\": {{ $json.maxJobsPerTerm }},\n  \"workplaceTypes\": [\n    \"remote\",\n    \"hybrid\"\n  ],\n  \"state\": \"{{ $json.state }}\"\n}",
         "options": {}
       },
-      "id": "e15e36e0-8208-47d8-b722-5089ea7bff36",
+      "id": "a7c9e1bd-c0fb-4d8e-bb1c-e6f8b0d2c4fb",
       "name": "Search Gupy Jobs",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
         700,
-        400
-      ]
-    },
-    {
-      "parameters": {
-        "mode": "manual",
-        "includeOtherFields": false,
-        "assignments": {
-          "assignments": [
-            {
-              "id": "90eec84f-ae71-4468-b635-b855e2b7eaa1",
-              "name": "name",
-              "value": "={{ $json.name }}",
-              "type": "string"
-            },
-            {
-              "id": "51a40ac0-0416-4255-80e6-1678ade69fbb",
-              "name": "companyName",
-              "value": "={{ $json.companyName }}",
-              "type": "string"
-            },
-            {
-              "id": "7d978f41-4161-4406-8135-c86d949866ac",
-              "name": "city",
-              "value": "={{ $json.city }}",
-              "type": "string"
-            },
-            {
-              "id": "26c285cf-7347-490f-a84a-b5e2b9c94a9b",
-              "name": "state",
-              "value": "={{ $json.state }}",
-              "type": "string"
-            },
-            {
-              "id": "a739a942-aef5-42cb-8780-b1d94a39eff1",
-              "name": "workplaceType",
-              "value": "={{ $json.workplaceType }}",
-              "type": "string"
-            },
-            {
-              "id": "b4cef19f-e429-4689-8b9b-19baadab5a92",
-              "name": "type",
-              "value": "={{ $json.type }}",
-              "type": "string"
-            },
-            {
-              "id": "52799edf-0397-4556-bca5-2f9c7ac3ed25",
-              "name": "isRemote",
-              "value": "={{ $json.isRemote }}",
-              "type": "boolean"
-            },
-            {
-              "id": "4cd25f5d-43e3-47e0-acad-9ce4cd58122f",
-              "name": "publishedDate",
-              "value": "={{ $json.publishedDate }}",
-              "type": "string"
-            },
-            {
-              "id": "931f928e-b5cc-44ac-a92b-e83d4a30d831",
-              "name": "applicationDeadline",
-              "value": "={{ $json.applicationDeadline }}",
-              "type": "string"
-            },
-            {
-              "id": "3724dc81-313e-460b-8c27-642e6be2aae8",
-              "name": "jobUrl",
-              "value": "={{ $json.jobUrl }}",
-              "type": "string"
-            },
-            {
-              "id": "4b4ae0c3-0aa8-48d9-b196-e78a4959fb1a",
-              "name": "searchTerm",
-              "value": "={{ $json.searchTerm }}",
-              "type": "string"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "id": "20c7104c-9704-481c-802a-2075adc105ba",
-      "name": "Pick key fields",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [
-        1200,
-        400
-      ]
-    },
-    {
-      "parameters": {
-        "content": "## Gupy Jobs Brazil -> Job feed\n\nSearches and paginates Brazilian job openings on **portal.gupy.io** via the Apify Actor `Doid17/gupy-jobs-brazil` (fast, pure-HTTP pagination).\n\nFilter by role / skill, workplace type (remote / hybrid / on-site), contract type and Brazilian state.\n\n**Use case:** build a daily Brazilian job feed, a recruiting radar, a job board backfill, or market/salary research. Swap the Manual Trigger for a Schedule Trigger and send new jobs to Telegram / Discord / a database.",
-        "height": 300,
-        "width": 520,
-        "color": 4
-      },
-      "id": "fb5d45c8-f630-475a-995b-91ca019a9e99",
-      "name": "Sticky Note 9e6f81e9",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        180,
-        40
-      ]
-    },
-    {
-      "parameters": {
-        "content": "### 1. Apify token (no secret stored here)\n\nThe HTTP Request node sends `Authorization: Bearer <token>`.\n\nIt reads the environment variable **`APIFY_TOKEN`** automatically (`$env.APIFY_TOKEN`). If that var is not set it falls back to the visible placeholder `<YOUR_APIFY_TOKEN>`, which you must replace.\n\n**Recommended:** set `APIFY_TOKEN` in your n8n environment, **or** replace the Authorization header with an n8n *Header Auth* / *Bearer* credential.\nGet a token at apify.com -> Settings -> Integrations -> API tokens.",
-        "height": 320,
-        "width": 360,
-        "color": 5
-      },
-      "id": "38d3be25-8c13-4d1c-b2c4-3c4e9627d554",
-      "name": "Sticky Note 8220d77a",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        180,
-        620
-      ]
-    },
-    {
-      "parameters": {
-        "content": "### 2. Search parameters (edit the JSON body)\n\nOpen the **Search Gupy Jobs** node -> Body:\n- `searchTerms`: array of titles / skills (e.g. desenvolvedor, analista de dados, product manager).\n- `maxJobsPerTerm`: 1-500 unique jobs per term.\n- `workplaceTypes`: any of `remote`, `hybrid`, `on-site`.\n- `jobTypes` (optional): Gupy vacancy codes e.g. `vacancy_type_effective`, `vacancy_type_internship`, `vacancy_type_trainee`.\n- `state`: 2-letter UF (SP, RJ...) or full name (São Paulo).",
-        "height": 340,
-        "width": 360,
-        "color": 6
-      },
-      "id": "c4db2181-e122-42ef-b7b6-8f70c225f6e2",
-      "name": "Sticky Note 87fc5947",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        560,
-        620
-      ]
-    },
-    {
-      "parameters": {
-        "content": "### 3. Output (one item per job)\n\nKey fields mapped by **Pick key fields**:\n`name` (job title), `companyName`, `city`, `state`, `workplaceType`, `type` (contract), `isRemote`, `publishedDate`, `applicationDeadline`, `jobUrl` (direct application link), `careerPageUrl`, `searchTerm`.\n\nBilled per unique job scraped. Connect to Sheets, a DB, Slack or a job-board sync.",
-        "height": 320,
-        "width": 380,
-        "color": 3
-      },
-      "id": "8d0f953a-7a88-40e1-bc3b-99d67d5d8230",
-      "name": "Sticky Note 68cb08d8",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        940,
-        620
-      ]
-    },
-    {
-      "parameters": {
-        "mode": "manual",
-        "includeOtherFields": false,
-        "assignments": {
-          "assignments": [
-            {
-              "id": "b0c1a32b-d423-421c-8fe8-f3e37d995e5d",
-              "name": "maxJobsPerTerm",
-              "value": 30,
-              "type": "number"
-            },
-            {
-              "id": "31fb9d37-9634-480b-848d-c2f03d9f71a9",
-              "name": "state",
-              "value": "SP",
-              "type": "string"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "id": "38d63af0-7866-4982-899e-11d558690ade",
-      "name": "Configure Parameters",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [
-        450,
         400
       ]
     },
@@ -230,7 +81,7 @@
           },
           "conditions": [
             {
-              "id": "13afa8de-2071-41c4-89ae-300592e37879",
+              "id": "c9e1a3df-e2bd-4f0a-bd3e-a8b0d2f4e6bd",
               "leftValue": "={{ $json.jobUrl }}",
               "rightValue": "",
               "operator": {
@@ -244,12 +95,103 @@
         },
         "options": {}
       },
-      "id": "53340472-b029-42c5-9a66-d82c488d9a19",
+      "id": "b8d0f2ce-d1ac-4e9f-bc2d-f7a9c1e3d5ac",
       "name": "Filter Valid Records",
       "type": "n8n-nodes-base.filter",
       "typeVersion": 2.2,
       "position": [
         950,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e1a3c5fb-a4df-4b2c-bf5a-c0d2f4b6a8df",
+              "name": "name",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "f2b4d6ac-b5ea-4c3d-ba6b-d1e3a5c7b9ea",
+              "name": "companyName",
+              "value": "={{ $json.companyName }}",
+              "type": "string"
+            },
+            {
+              "id": "a3c5e7bd-c6fb-4d4e-bb7c-e2f4b6d8c0fb",
+              "name": "city",
+              "value": "={{ $json.city }}",
+              "type": "string"
+            },
+            {
+              "id": "b4d6f8ce-d7ac-4e5f-bc8d-f3a5c7e9d1ac",
+              "name": "state",
+              "value": "={{ $json.state }}",
+              "type": "string"
+            },
+            {
+              "id": "c5e7a9df-e8bd-4f6a-bd9e-a4b6d8f0e2bd",
+              "name": "workplaceType",
+              "value": "={{ $json.workplaceType }}",
+              "type": "string"
+            },
+            {
+              "id": "d6f8b0ea-f9ce-4a7b-be0f-b5c7e9a1f3ce",
+              "name": "type",
+              "value": "={{ $json.type }}",
+              "type": "string"
+            },
+            {
+              "id": "e7a9c1fb-a0df-4b8c-bf1a-c6d8f0b2a4df",
+              "name": "isRemote",
+              "value": "={{ $json.isRemote }}",
+              "type": "boolean"
+            },
+            {
+              "id": "f8b0d2ac-b1ea-4c9d-ba2b-d7e9a1c3b5ea",
+              "name": "publishedDate",
+              "value": "={{ $json.publishedDate }}",
+              "type": "string"
+            },
+            {
+              "id": "a9c1e3bd-c2fb-4d0e-bb3c-e8f0b2d4c6fb",
+              "name": "applicationDeadline",
+              "value": "={{ $json.applicationDeadline }}",
+              "type": "string"
+            },
+            {
+              "id": "b0d2f4ce-d3ac-4e1f-bc4d-f9a1c3e5d7ac",
+              "name": "jobUrl",
+              "value": "={{ $json.jobUrl }}",
+              "type": "string"
+            },
+            {
+              "id": "c1e3a5df-e4bd-4f2a-bd5e-a0b2d4f6e8bd",
+              "name": "careerPageUrl",
+              "value": "={{ $json.careerPageUrl }}",
+              "type": "string"
+            },
+            {
+              "id": "d2f4b6ea-f5ce-4a3b-be6f-b1c3e5a7f9ce",
+              "name": "searchTerm",
+              "value": "={{ $json.searchTerm }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d0f2b4ea-f3ce-4a1b-be4f-b9c1e3a5f7ce",
+      "name": "Pick Key Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1200,
         400
       ]
     },
@@ -261,13 +203,77 @@
           "headerRow": true
         }
       },
-      "id": "aba9c263-4f2c-49a4-853a-1d708641c7e6",
+      "id": "e3a5c7fb-a6df-4b4c-bf7a-c2d4f6b8a0df",
       "name": "Export CSV Report",
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
       "position": [
         1450,
         400
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Gupy Jobs Brazil -> Automated Job Feed\n\nSearches and paginates Brazilian job openings on **portal.gupy.io** via the Apify Actor `Doid17/gupy-jobs-brazil` (fast, pure-HTTP JSON API pagination).\n\nFilter by role or skill, workplace model (remote, hybrid, or on-site), contract type, and Brazilian state.\n\n**Actor page:** https://apify.com/doid17/gupy-jobs-brazil\n\n**Use case:** build a daily Brazilian job feed, recruiting radar, job board backfill, or hiring market research. Swap the Manual Trigger for a Schedule Trigger and send new openings to Telegram, Discord, Slack, or a database.",
+        "height": 320,
+        "width": 540,
+        "color": 4
+      },
+      "id": "f4b6d8ac-b7ea-4c5d-ba8b-d3e5a7c9b1ea",
+      "name": "Sticky Note - Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 1. Apify Token (no secret stored here)\n\nThe HTTP Request node sends `Authorization: Bearer <token>`.\n\nIt reads the environment variable **`APIFY_TOKEN`** automatically (`$env.APIFY_TOKEN`). If that variable is not set, it falls back to the visible placeholder `<YOUR_APIFY_TOKEN>`, which you must replace.\n\n**Recommended:** set `APIFY_TOKEN` in your n8n environment, **or** replace the Authorization header with an n8n *Header Auth* / *Bearer Auth* credential.\n\nGet a token at https://console.apify.com -> Settings -> Integrations -> API tokens.\nActor page: https://apify.com/doid17/gupy-jobs-brazil",
+        "height": 340,
+        "width": 360,
+        "color": 5
+      },
+      "id": "a5c7e9bd-c8fb-4d6e-bb9c-e4f6b8d0c2fb",
+      "name": "Sticky Note - API Token Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 2. Search Parameters\n\n- **Configure Parameters** sets `maxJobsPerTerm` (1-500 unique jobs per term) and `state` (2-letter Brazilian state code such as `SP`, `RJ`, `MG`, or leave empty for nationwide search).\n- **Search Gupy Jobs** -> Body sets:\n  - `searchTerms`: array of job titles or skills (e.g. `software engineer`, `data analyst`, `product manager`).\n  - `workplaceTypes`: any of `remote`, `hybrid`, `on-site`.\n  - `jobTypes` (optional): Gupy contract codes such as `vacancy_type_effective`, `vacancy_type_internship`, or `vacancy_type_trainee`.",
+        "height": 340,
+        "width": 360,
+        "color": 6
+      },
+      "id": "b6d8f0ce-d9ac-4e7f-bc0d-f5a7c9e1d3ac",
+      "name": "Sticky Note - Input Configuration",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        560,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 3. Output (one item per job)\n\nKey fields mapped by **Pick Key Fields**:\n`name` (job title), `companyName`, `city`, `state`, `workplaceType`, `type` (contract type), `isRemote`, `publishedDate`, `applicationDeadline`, `jobUrl` (direct application link), `careerPageUrl`, `searchTerm`.\n\nBilled per unique job scraped. The last node exports a CSV report - connect it to Google Sheets, Airtable, Slack, or a database.\n\nFull schema & pricing: https://apify.com/doid17/gupy-jobs-brazil",
+        "height": 340,
+        "width": 380,
+        "color": 3
+      },
+      "id": "c7e9a1df-e0bd-4f8a-bd1e-a6b8d0f2e4bd",
+      "name": "Sticky Note - Output Schema",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        940,
+        620
       ]
     }
   ],
@@ -309,14 +315,14 @@
       "main": [
         [
           {
-            "node": "Pick key fields",
+            "node": "Pick Key Fields",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Pick key fields": {
+    "Pick Key Fields": {
       "main": [
         [
           {
@@ -332,7 +338,7 @@
   "settings": {
     "executionOrder": "v1"
   },
-  "versionId": "1862dd74-09f0-438d-b179-823dc61a21e0",
+  "versionId": "b2d4f6ce-d5ac-4e3f-bc6d-f1a3c5e7d9ac",
   "meta": {
     "templateCredsSetupCompleted": true
   },

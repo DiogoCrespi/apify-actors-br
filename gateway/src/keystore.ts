@@ -1,3 +1,5 @@
+import { timingSafeEqual } from 'node:crypto';
+
 /**
  * Pluggable API-key store.
  *
@@ -85,7 +87,15 @@ export class InMemoryKeyStore implements KeyStore {
     }
 
     isValid(key: string): boolean {
-        return this.keys.has(key);
+        const keyBuf = Buffer.from(key, 'utf8');
+        let matched = false;
+        for (const candidate of this.keys.keys()) {
+            const candBuf = Buffer.from(candidate, 'utf8');
+            if (candBuf.length === keyBuf.length && timingSafeEqual(candBuf, keyBuf)) {
+                matched = true;
+            }
+        }
+        return matched;
     }
 
     recordUsage(key: string): void {

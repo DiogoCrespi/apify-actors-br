@@ -3,12 +3,43 @@
   "nodes": [
     {
       "parameters": {},
-      "id": "dfd0358b-7f60-4140-8a08-7abbfe67bbef",
+      "id": "c3e5a7df-e6bd-4f4a-ad7e-a2b4d6f8e0bd",
       "name": "When clicking 'Execute workflow'",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
         200,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e5a7c9fb-a8df-4b6c-af9a-c4d6f8b0a2df",
+              "name": "concurrency",
+              "value": 2,
+              "type": "number"
+            },
+            {
+              "id": "f6b8d0ac-b9ea-4c7d-aa0b-d5e7a9c1b3ea",
+              "name": "delayMs",
+              "value": 350,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d4f6b8ea-f7ce-4a5b-ae8f-b3c5e7a9f1ce",
+      "name": "Configure Parameters",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        450,
         400
       ]
     },
@@ -27,195 +58,15 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\n  \"cnpjs\": [\n    \"00.000.000/0001-91\",\n    \"18.236.120/0001-58\",\n    \"33.000.167/0001-01\"\n  ],\n  \"concurrency\": 2,\n  \"delayMs\": 350,\n  \"includeFailedRecords\": false\n}",
+        "jsonBody": "={\n  \"cnpjs\": [\n    \"00.000.000/0001-91\"\n  ],\n  \"concurrency\": {{ $json.concurrency }},\n  \"delayMs\": {{ $json.delayMs }},\n  \"includeFailedRecords\": false\n}",
         "options": {}
       },
-      "id": "7c1d93fb-bac9-4a2b-a2f3-c94688b80af9",
+      "id": "a7c9e1bd-c0fb-4d8e-ab1c-e6f8b0d2c4fb",
       "name": "Enrich CNPJs",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
         700,
-        400
-      ]
-    },
-    {
-      "parameters": {
-        "mode": "manual",
-        "includeOtherFields": false,
-        "assignments": {
-          "assignments": [
-            {
-              "id": "2a96a391-daa1-4032-9213-1f2d48533032",
-              "name": "cnpjFormatted",
-              "value": "={{ $json.cnpjFormatted }}",
-              "type": "string"
-            },
-            {
-              "id": "f36e5491-a614-4a38-84f7-3cc1ae2f6e28",
-              "name": "razaoSocial",
-              "value": "={{ $json.razaoSocial }}",
-              "type": "string"
-            },
-            {
-              "id": "1d1e8047-3e4d-4d92-a786-dc39aeb293ff",
-              "name": "nomeFantasia",
-              "value": "={{ $json.nomeFantasia }}",
-              "type": "string"
-            },
-            {
-              "id": "f4efa4bd-c50d-4220-83a5-6a03c12a5d0c",
-              "name": "situacaoCadastral",
-              "value": "={{ $json.situacaoCadastral }}",
-              "type": "string"
-            },
-            {
-              "id": "e6940ac8-cf68-44fb-b72d-14d26e464e4b",
-              "name": "porte",
-              "value": "={{ $json.porte }}",
-              "type": "string"
-            },
-            {
-              "id": "ac0893e7-6067-433f-8d68-2b9aa4a639c8",
-              "name": "capitalSocial",
-              "value": "={{ $json.capitalSocial }}",
-              "type": "number"
-            },
-            {
-              "id": "e87804b6-caf7-41e0-b4fc-758ba281b418",
-              "name": "cnaePrincipal",
-              "value": "={{ $json.cnaePrincipal }}",
-              "type": "object"
-            },
-            {
-              "id": "06073441-dc01-4934-93d6-7b3987be4509",
-              "name": "email",
-              "value": "={{ $json.email }}",
-              "type": "string"
-            },
-            {
-              "id": "de266238-4c32-457b-8556-01ec754af7f0",
-              "name": "telefones",
-              "value": "={{ $json.telefones }}",
-              "type": "array"
-            },
-            {
-              "id": "20532c77-d5fd-4859-9e88-4586ac2c5522",
-              "name": "endereco",
-              "value": "={{ $json.endereco }}",
-              "type": "object"
-            },
-            {
-              "id": "7252f073-aef3-4e43-8939-a386d8b2e5ee",
-              "name": "socios",
-              "value": "={{ $json.socios }}",
-              "type": "array"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "id": "7d51e83b-8f49-42b2-ba92-dc197df1031a",
-      "name": "Pick key fields",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [
-        1200,
-        400
-      ]
-    },
-    {
-      "parameters": {
-        "content": "## Brazil CNPJ Enricher -> Clean company records\n\nEnriches a list of Brazilian **CNPJ** numbers with official Receita Federal company data using the Apify Actor `Doid17/brazil-cnpj-enricher` (multi-source cascade: BrasilAPI -> CNPJ.ws -> MinhaReceita -> ReceitaWS).\n\nReturns razão social, nome fantasia, situação cadastral, CNAE, porte, capital social, Simples/MEI status, address, phones and the full **QSA** (partners).\n\n**Use case:** B2B lead enrichment, KYC / supplier onboarding, sales research. Feed it CNPJs from a form, a spreadsheet or a CRM and write the enriched record back.",
-        "height": 300,
-        "width": 520,
-        "color": 4
-      },
-      "id": "34322226-0d2e-4b49-ad6f-c5ebd8a4c599",
-      "name": "Sticky Note 9c1ab2fe",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        180,
-        40
-      ]
-    },
-    {
-      "parameters": {
-        "content": "### 1. Apify token (no secret stored here)\n\nThe HTTP Request node sends `Authorization: Bearer <token>`.\n\nIt reads the environment variable **`APIFY_TOKEN`** automatically (`$env.APIFY_TOKEN`). If that var is not set it falls back to the visible placeholder `<YOUR_APIFY_TOKEN>`, which you must replace.\n\n**Recommended:** set `APIFY_TOKEN` in your n8n environment, **or** replace the Authorization header with an n8n *Header Auth* / *Bearer* credential.\nGet a token at apify.com -> Settings -> Integrations -> API tokens.",
-        "height": 320,
-        "width": 360,
-        "color": 5
-      },
-      "id": "a7bbdd33-f420-40d0-bc2c-6922c81e9a2a",
-      "name": "Sticky Note 0ae02326",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        180,
-        620
-      ]
-    },
-    {
-      "parameters": {
-        "content": "### 2. Input (edit the JSON body)\n\nOpen the **Enrich CNPJs** node -> Body:\n- `cnpjs`: array of CNPJs, formatted `18.236.120/0001-58` or raw digits `18236120000158`. Duplicates removed and check digits validated before any query.\n- `concurrency`: 1-5 parallel workers (keep low to respect public API limits).\n- `delayMs`: delay per worker between requests.\n- `includeFailedRecords`: if true, invalid/unresolved CNPJs are also returned with an `error` field (never billed).\n\n**Dynamic input:** replace the static list with an expression, e.g. feed CNPJs from a previous node / Google Sheet.",
-        "height": 340,
-        "width": 360,
-        "color": 6
-      },
-      "id": "2e1431d8-358a-4879-9d3e-fed4c7a426d6",
-      "name": "Sticky Note dc2cb4fd",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        560,
-        620
-      ]
-    },
-    {
-      "parameters": {
-        "content": "### 3. Output (one item per company)\n\nKey fields mapped by **Pick key fields**:\n`cnpjFormatted`, `razaoSocial`, `nomeFantasia`, `situacaoCadastral`, `porte`, `capitalSocial`, `cnaePrincipal`, `simplesNacional`, `mei`, `email`, `telefones`, `endereco`, `socios` (QSA), `source`.\n\nOnly successfully enriched CNPJs are billed (per `cnpj-enriched` event). Pipe to a CRM, Sheets or database.",
-        "height": 320,
-        "width": 380,
-        "color": 3
-      },
-      "id": "cbaa4b45-ce22-4b72-a2bb-c9d55e83607c",
-      "name": "Sticky Note dbc14272",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        940,
-        620
-      ]
-    },
-    {
-      "parameters": {
-        "mode": "manual",
-        "includeOtherFields": false,
-        "assignments": {
-          "assignments": [
-            {
-              "id": "08408c10-7b02-43e6-9578-d38c2323be7f",
-              "name": "concurrency",
-              "value": 2,
-              "type": "number"
-            },
-            {
-              "id": "e0c8e5be-a1f6-4c2f-ab91-216221b23028",
-              "name": "delayMs",
-              "value": 350,
-              "type": "number"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "id": "d97d38b9-da85-4ace-9274-a13264a06a5a",
-      "name": "Configure Parameters",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [
-        450,
         400
       ]
     },
@@ -230,7 +81,7 @@
           },
           "conditions": [
             {
-              "id": "01bd503f-d472-43e0-9179-70ff0627c1de",
+              "id": "c9e1a3df-e2bd-4f0a-ad3e-a8b0d2f4e6bd",
               "leftValue": "={{ $json.cnpjFormatted }}",
               "rightValue": "",
               "operator": {
@@ -244,12 +95,103 @@
         },
         "options": {}
       },
-      "id": "c508dbf5-456e-4ed0-b21b-b9cdd25c1824",
+      "id": "b8d0f2ce-d1ac-4e9f-ac2d-f7a9c1e3d5ac",
       "name": "Filter Valid Records",
       "type": "n8n-nodes-base.filter",
       "typeVersion": 2.2,
       "position": [
         950,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e1a3c5fb-a4df-4b2c-af5a-c0d2f4b6a8df",
+              "name": "cnpj",
+              "value": "={{ $json.cnpjFormatted }}",
+              "type": "string"
+            },
+            {
+              "id": "f2b4d6ac-b5ea-4c3d-aa6b-d1e3a5c7b9ea",
+              "name": "legalName",
+              "value": "={{ $json.razaoSocial }}",
+              "type": "string"
+            },
+            {
+              "id": "a3c5e7bd-c6fb-4d4e-ab7c-e2f4b6d8c0fb",
+              "name": "tradeName",
+              "value": "={{ $json.nomeFantasia }}",
+              "type": "string"
+            },
+            {
+              "id": "b4d6f8ce-d7ac-4e5f-ac8d-f3a5c7e9d1ac",
+              "name": "registrationStatus",
+              "value": "={{ $json.situacaoCadastral }}",
+              "type": "string"
+            },
+            {
+              "id": "c5e7a9df-e8bd-4f6a-ad9e-a4b6d8f0e2bd",
+              "name": "companySize",
+              "value": "={{ $json.porte }}",
+              "type": "string"
+            },
+            {
+              "id": "d6f8b0ea-f9ce-4a7b-ae0f-b5c7e9a1f3ce",
+              "name": "shareCapital",
+              "value": "={{ $json.capitalSocial }}",
+              "type": "number"
+            },
+            {
+              "id": "e7a9c1fb-a0df-4b8c-af1a-c6d8f0b2a4df",
+              "name": "primaryCnae",
+              "value": "={{ $json.cnaePrincipal }}",
+              "type": "object"
+            },
+            {
+              "id": "f8b0d2ac-b1ea-4c9d-aa2b-d7e9a1c3b5ea",
+              "name": "companyEmail",
+              "value": "={{ $json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "a9c1e3bd-c2fb-4d0e-ab3c-e8f0b2d4c6fb",
+              "name": "phones",
+              "value": "={{ $json.telefones }}",
+              "type": "array"
+            },
+            {
+              "id": "b0d2f4ce-d3ac-4e1f-ac4d-f9a1c3e5d7ac",
+              "name": "address",
+              "value": "={{ $json.endereco }}",
+              "type": "object"
+            },
+            {
+              "id": "c1e3a5df-e4bd-4f2a-ad5e-a0b2d4f6e8bd",
+              "name": "partners",
+              "value": "={{ $json.socios }}",
+              "type": "array"
+            },
+            {
+              "id": "d2f4b6ea-f5ce-4a3b-ae6f-b1c3e5a7f9ce",
+              "name": "source",
+              "value": "={{ $json.source }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d0f2b4ea-f3ce-4a1b-ae4f-b9c1e3a5f7ce",
+      "name": "Pick Key Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1200,
         400
       ]
     },
@@ -261,13 +203,77 @@
           "headerRow": true
         }
       },
-      "id": "d9f7733d-9f9a-4528-af52-8b9104350891",
+      "id": "e3a5c7fb-a6df-4b4c-af7a-c2d4f6b8a0df",
       "name": "Export CSV Report",
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
       "position": [
         1450,
         400
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Brazil CNPJ Enricher -> Clean Company Records\n\nEnriches a list of Brazilian **CNPJ** company tax IDs with official Receita Federal registry data using the Apify Actor `Doid17/brazil-cnpj-enricher` (multi-source cascade: BrasilAPI -> CNPJ.ws -> MinhaReceita -> ReceitaWS).\n\nReturns legal name, trade name, tax registration status, CNAE industry code, company size, share capital, tax regime status, business address, contact details, and corporate partners (QSA).\n\n**Actor page:** https://apify.com/doid17/brazil-cnpj-enricher\n\n**Use case:** B2B lead enrichment, KYC / supplier onboarding, and sales research. Feed CNPJ numbers from a form, spreadsheet, or CRM and export or sync the enriched records.",
+        "height": 320,
+        "width": 540,
+        "color": 4
+      },
+      "id": "f4b6d8ac-b7ea-4c5d-aa8b-d3e5a7c9b1ea",
+      "name": "Sticky Note - Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 1. Apify Token (no secret stored here)\n\nThe HTTP Request node sends `Authorization: Bearer <token>`.\n\nIt reads the environment variable **`APIFY_TOKEN`** automatically (`$env.APIFY_TOKEN`). If that variable is not set, it falls back to the visible placeholder `<YOUR_APIFY_TOKEN>`, which you must replace.\n\n**Recommended:** set `APIFY_TOKEN` in your n8n environment, **or** replace the Authorization header with an n8n *Header Auth* / *Bearer Auth* credential.\n\nGet a token at https://console.apify.com -> Settings -> Integrations -> API tokens.\nActor page: https://apify.com/doid17/brazil-cnpj-enricher",
+        "height": 340,
+        "width": 360,
+        "color": 5
+      },
+      "id": "a5c7e9bd-c8fb-4d6e-ab9c-e4f6b8d0c2fb",
+      "name": "Sticky Note - API Token Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 2. Input Configuration\n\n- **Configure Parameters** sets `concurrency` (1-5 parallel workers) and `delayMs` (delay per worker between requests to respect public API rate limits).\n- **Enrich CNPJs** -> Body sets:\n  - `cnpjs`: array of Brazilian CNPJ numbers (formatted `XX.XXX.XXX/XXXX-XX` or 14 raw digits). Duplicates are removed and check digits are validated before any query.\n  - `includeFailedRecords`: when `true`, invalid or unresolved CNPJs are returned with an `error` field (never billed).\n\n**Dynamic input:** replace the sample list with an expression reading CNPJs from a previous node, Google Sheet, or CRM.",
+        "height": 340,
+        "width": 360,
+        "color": 6
+      },
+      "id": "b6d8f0ce-d9ac-4e7f-ac0d-f5a7c9e1d3ac",
+      "name": "Sticky Note - Input Configuration",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        560,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 3. Output (one item per company)\n\nNormalized English fields mapped by **Pick Key Fields**:\n`cnpj`, `legalName`, `tradeName`, `registrationStatus`, `companySize`, `shareCapital`, `primaryCnae`, `companyEmail`, `phones`, `address`, `partners`, `source`.\n\nOnly successfully enriched companies are billed (per `cnpj-enriched` event). The last node exports a CSV report - connect it to a CRM, Google Sheets, or a database.\n\nFull schema & pricing: https://apify.com/doid17/brazil-cnpj-enricher",
+        "height": 340,
+        "width": 380,
+        "color": 3
+      },
+      "id": "c7e9a1df-e0bd-4f8a-ad1e-a6b8d0f2e4bd",
+      "name": "Sticky Note - Output Schema",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        940,
+        620
       ]
     }
   ],
@@ -309,14 +315,14 @@
       "main": [
         [
           {
-            "node": "Pick key fields",
+            "node": "Pick Key Fields",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Pick key fields": {
+    "Pick Key Fields": {
       "main": [
         [
           {
@@ -332,7 +338,7 @@
   "settings": {
     "executionOrder": "v1"
   },
-  "versionId": "4257894f-0cc4-4f85-8417-f16788f0aac2",
+  "versionId": "b2d4f6ce-d5ac-4e3f-ac6d-f1a3c5e7d9ac",
   "meta": {
     "templateCredsSetupCompleted": true
   },
