@@ -1,24 +1,18 @@
 # mcp.so listing packet — Brazil Data Scrapers (Apify)
 
 Directory: **https://mcp.so**
-Two ways to submit:
-1. **Submit form** on the site: **https://mcp.so/submit** (sign in; paste the GitHub URL
-   / server details below).
-2. **Pull request** to the directory's source repo **`chatmcp/mcpso`**: add one markdown
-   line to `README.md` right after the preview image. No build, no scan — the maintainer
-   merges and the indexer syncs.
+Dedicated repo for this server: **https://github.com/DiogoCrespi/brazil-data-apify-mcp**
 
-mcp.so "wants a markdown line" — it does not run your server, so a hosted-URL listing is fine.
+**How to submit (verified 2026-12-29):** mcp.so is a database-backed Next.js site
+(`chatmcp/mcpso`), not a markdown list — it does **not** take a README-line PR. Use the
+**submit form** at **https://mcp.so/submit** (sign in, paste the repo URL + fields below).
+mcp.so also auto-indexes servers it discovers (incl. via Glama), so a clean public repo
+often appears on its own.
 
----
-
-## Markdown line for the chatmcp/mcpso README PR
-```markdown
-- [Brazil Data Scrapers (Apify)](https://github.com/<your-gh>/brazil-data-apify-mcp) — Five MCP tools for Brazilian data: CNPJ enrichment (Receita Federal + QSA), PNCP public tenders (licitações), Gupy jobs, QuintoAndar rentals, and Workana/99Freelas freelance gigs.
-```
-(Replace `<your-gh>` with the GitHub repo you publish — see the Glama packet for the
-minimal repo. If you have no repo yet, you may point the link at the Apify Actor Store
-profile `https://apify.com/Doid17` instead.)
+For a **PR-based** listing, use the awesome lists instead:
+- `punkpeye/awesome-mcp-servers` (installable servers) — **requires a Glama listing
+  backlink in your repo README before merge**, so claim the Glama listing first.
+- `punkpeye/awesome-remote-mcp-servers` (for the hosted `https://mcp.apify.com` URL).
 
 ## Submit-form fields
 
