@@ -1,0 +1,79 @@
+[
+  {
+    "name": "cnpj",
+    "type": "text",
+    "label": "CNPJ"
+  },
+  {
+    "name": "cnpjFormatted",
+    "type": "text",
+    "label": "CNPJ (formatted)"
+  },
+  {
+    "name": "source",
+    "type": "text",
+    "label": "Data source"
+  },
+  {
+    "name": "razaoSocial",
+    "type": "text",
+    "label": "Razão Social"
+  },
+  {
+    "name": "nomeFantasia",
+    "type": "text",
+    "label": "Nome Fantasia"
+  },
+  {
+    "name": "situacaoCadastral",
+    "type": "text",
+    "label": "Registration status"
+  },
+  {
+    "name": "porte",
+    "type": "text",
+    "label": "Company size"
+  },
+  {
+    "name": "capitalSocial",
+    "type": "number",
+    "label": "Share capital (BRL)"
+  },
+  {
+    "name": "enrichedAt",
+    "type": "date",
+    "label": "Enriched at"
+  },
+  {
+    "name": "socios",
+    "type": "array",
+    "label": "Partners (QSA)",
+    "spec": [
+      {
+        "name": "nome",
+        "type": "text",
+        "label": "Name"
+      },
+      {
+        "name": "qualificacao",
+        "type": "text",
+        "label": "Role"
+      },
+      {
+        "name": "dataEntrada",
+        "type": "text",
+        "label": "Joined"
+      },
+      {
+        "name": "cpfCnpj",
+        "type": "text",
+        "label": "CPF/CNPJ"
+      },
+      {
+        "name": "faixaEtaria",
+        "type": "text",
+        "label": "Age range"
+      }
+    ]
+  }
+]

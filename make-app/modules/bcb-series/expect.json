@@ -1,0 +1,47 @@
+[
+  {
+    "name": "indicator",
+    "type": "select",
+    "label": "Indicator",
+    "required": true,
+    "default": "selic",
+    "options": [
+      {
+        "label": "Selic (target)",
+        "value": "selic"
+      },
+      {
+        "label": "IPCA",
+        "value": "ipca"
+      },
+      {
+        "label": "IGP-M",
+        "value": "igpm"
+      },
+      {
+        "label": "INPC",
+        "value": "inpc"
+      },
+      {
+        "label": "CDI",
+        "value": "cdi"
+      }
+    ]
+  },
+  {
+    "name": "startDate",
+    "type": "text",
+    "label": "Start date (YYYY-MM-DD)"
+  },
+  {
+    "name": "endDate",
+    "type": "text",
+    "label": "End date (YYYY-MM-DD)"
+  },
+  {
+    "name": "last",
+    "type": "number",
+    "label": "Last N points",
+    "default": 12
+  }
+]

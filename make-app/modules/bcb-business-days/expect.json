@@ -1,0 +1,31 @@
+[
+  {
+    "name": "startDate",
+    "type": "text",
+    "label": "Start date (YYYY-MM-DD)"
+  },
+  {
+    "name": "endDate",
+    "type": "text",
+    "label": "End date (YYYY-MM-DD)",
+    "help": "For COUNT mode: business days between start and end."
+  },
+  {
+    "name": "addDays",
+    "type": "number",
+    "label": "Add business days",
+    "help": "For ADD mode: business days to add to the start date."
+  },
+  {
+    "name": "year",
+    "type": "number",
+    "label": "Holidays year",
+    "help": "List holidays for this year."
+  },
+  {
+    "name": "includeAnbima",
+    "type": "boolean",
+    "label": "Include ANBIMA holidays",
+    "default": true
+  }
+]

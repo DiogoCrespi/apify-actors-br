@@ -1,0 +1,20 @@
+{
+  "url": "/v1/nfe/parse",
+  "method": "POST",
+  "headers": {
+    "Content-Type": "application/xml"
+  },
+  "type": "raw",
+  "body": "{{parameters.xml}}",
+  "qs": {
+    "format": "{{parameters.format}}",
+    "includeItems": "{{parameters.includeItems}}"
+  },
+  "response": {
+    "output": "{{body}}"
+  },
+  "_meta": {
+    "label": "Parse NF-e / NFC-e / CT-e XML",
+    "description": "Parse a Brazilian fiscal XML document (NF-e, NFC-e, CT-e) into structured JSON (or CSV)."
+  }
+}

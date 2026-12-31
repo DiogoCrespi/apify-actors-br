@@ -1,0 +1,45 @@
+{
+  "baseUrl": "https://brazil-data-hub2.p.rapidapi.com",
+  "headers": {
+    "X-RapidAPI-Key": "{{connection.apiKey}}",
+    "X-RapidAPI-Host": "brazil-data-hub2.p.rapidapi.com"
+  },
+  "response": {
+    "error": {
+      "400": {
+        "type": "DataError",
+        "message": "[400] Bad request — check required parameters. {{if(body.error, body.error, body.message)}}"
+      },
+      "401": {
+        "type": "ConnectionError",
+        "message": "[401] Invalid or missing X-RapidAPI-Key. Reconnect the app with a valid RapidAPI key."
+      },
+      "403": {
+        "type": "ConnectionError",
+        "message": "[403] Not subscribed to this API on RapidAPI, or the key has no access to this plan."
+      },
+      "404": {
+        "type": "DataError",
+        "message": "[404] Not found — check the CNPJ / access key / parameters. {{if(body.error, body.error, body.message)}}"
+      },
+      "429": {
+        "type": "RateLimitError",
+        "message": "[429] Rate limit or monthly quota exceeded on your RapidAPI plan. Upgrade the tier or retry later."
+      },
+      "500": {
+        "type": "RuntimeError",
+        "message": "[500] Internal error. {{if(body.error, body.error, body.message)}}"
+      },
+      "502": {
+        "type": "RuntimeError",
+        "message": "[502] A Brazilian upstream source is temporarily unavailable. Retry shortly."
+      },
+      "message": "[{{statusCode}}] {{if(body.error, body.error, body.message)}}"
+    }
+  },
+  "log": {
+    "sanitize": [
+      "request.headers.X-RapidAPI-Key"
+    ]
+  }
+}

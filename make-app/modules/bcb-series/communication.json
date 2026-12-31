@@ -1,0 +1,16 @@
+{
+  "url": "/v1/bcb/series/{{parameters.indicator}}",
+  "method": "GET",
+  "qs": {
+    "startDate": "{{parameters.startDate}}",
+    "endDate": "{{parameters.endDate}}",
+    "last": "{{parameters.last}}"
+  },
+  "response": {
+    "output": "{{body}}"
+  },
+  "_meta": {
+    "label": "Get a Macro Time Series (BCB)",
+    "description": "Time series for a Brazilian macro indicator from the Central Bank SGS."
+  }
+}

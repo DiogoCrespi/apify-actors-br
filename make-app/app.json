@@ -1,0 +1,12 @@
+{
+  "name": "brazil-data-fiscal",
+  "label": "Brazil Data & Fiscal",
+  "version": 1,
+  "description": "Query official Brazilian company, fiscal and macroeconomic data: CNPJ company registry + partners (QSA), PNCP public tenders, NF-e/NFC-e/CT-e XML parsing & 44-digit key validation, and Central Bank (BCB) macro indicators, PTAX FX, monetary correction and business-day calendar. Powered by the Brazil Data Hub API on RapidAPI.",
+  "theme": "#009739",
+  "language": "en",
+  "countries": [
+    "br"
+  ],
+  "audience": "global"
+}

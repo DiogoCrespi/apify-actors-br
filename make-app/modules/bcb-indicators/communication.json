@@ -1,0 +1,11 @@
+{
+  "url": "/v1/bcb/indicators",
+  "method": "GET",
+  "response": {
+    "output": "{{body}}"
+  },
+  "_meta": {
+    "label": "Get Macro Indicators Snapshot (BCB)",
+    "description": "Latest Brazilian macro indicators: Selic, IPCA, IGP-M, INPC, CDI."
+  }
+}

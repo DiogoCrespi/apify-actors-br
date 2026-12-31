@@ -1,0 +1,25 @@
+[
+  {
+    "name": "currency",
+    "type": "text",
+    "label": "Currency",
+    "default": "USD",
+    "help": "ISO currency code, e.g. USD, EUR, GBP."
+  },
+  {
+    "name": "date",
+    "type": "text",
+    "label": "Date (YYYY-MM-DD)",
+    "help": "Single date. Leave empty for latest."
+  },
+  {
+    "name": "startDate",
+    "type": "text",
+    "label": "Start date (YYYY-MM-DD)"
+  },
+  {
+    "name": "endDate",
+    "type": "text",
+    "label": "End date (YYYY-MM-DD)"
+  }
+]

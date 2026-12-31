@@ -1,0 +1,19 @@
+{
+  "url": "/v1/pncp",
+  "method": "GET",
+  "qs": {
+    "dataInicial": "{{parameters.dataInicial}}",
+    "dataFinal": "{{parameters.dataFinal}}",
+    "modalidade": "{{parameters.modalidade}}",
+    "uf": "{{parameters.uf}}",
+    "pagina": "{{parameters.pagina}}",
+    "tamanhoPagina": "{{parameters.tamanhoPagina}}"
+  },
+  "response": {
+    "output": "{{body}}"
+  },
+  "_meta": {
+    "label": "Search Public Tenders (PNCP)",
+    "description": "List Brazilian government public tenders (licitações) from pncp.gov.br."
+  }
+}

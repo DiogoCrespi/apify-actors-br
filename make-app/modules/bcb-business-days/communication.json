@@ -1,0 +1,18 @@
+{
+  "url": "/v1/bcb/business-days",
+  "method": "GET",
+  "qs": {
+    "startDate": "{{parameters.startDate}}",
+    "endDate": "{{parameters.endDate}}",
+    "addDays": "{{parameters.addDays}}",
+    "year": "{{parameters.year}}",
+    "includeAnbima": "{{parameters.includeAnbima}}"
+  },
+  "response": {
+    "output": "{{body}}"
+  },
+  "_meta": {
+    "label": "Business Days (BCB/ANBIMA calendar)",
+    "description": "Count business days between dates, or add business days to a date, using the Brazilian banking/ANBIMA holiday calendar."
+  }
+}

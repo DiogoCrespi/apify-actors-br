@@ -1,0 +1,50 @@
+{
+  "app": "brazil-data-fiscal",
+  "modules": [
+    {
+      "id": "cnpj-lookup",
+      "label": "Lookup a Company by CNPJ",
+      "path": "modules/cnpj-lookup"
+    },
+    {
+      "id": "pncp-tenders",
+      "label": "Search Public Tenders (PNCP)",
+      "path": "modules/pncp-tenders"
+    },
+    {
+      "id": "nfe-parse",
+      "label": "Parse NF-e / NFC-e / CT-e XML",
+      "path": "modules/nfe-parse"
+    },
+    {
+      "id": "nfe-validate-key",
+      "label": "Validate a 44-digit Fiscal Key",
+      "path": "modules/nfe-validate-key"
+    },
+    {
+      "id": "bcb-indicators",
+      "label": "Get Macro Indicators Snapshot (BCB)",
+      "path": "modules/bcb-indicators"
+    },
+    {
+      "id": "bcb-series",
+      "label": "Get a Macro Time Series (BCB)",
+      "path": "modules/bcb-series"
+    },
+    {
+      "id": "bcb-ptax",
+      "label": "Get PTAX FX Rate (BCB)",
+      "path": "modules/bcb-ptax"
+    },
+    {
+      "id": "bcb-monetary-correction",
+      "label": "Monetary Correction (BCB)",
+      "path": "modules/bcb-monetary-correction"
+    },
+    {
+      "id": "bcb-business-days",
+      "label": "Business Days (BCB/ANBIMA calendar)",
+      "path": "modules/bcb-business-days"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "url": "/v1/bcb/ptax",
+  "method": "GET",
+  "qs": {
+    "currency": "{{parameters.currency}}",
+    "date": "{{parameters.date}}",
+    "startDate": "{{parameters.startDate}}",
+    "endDate": "{{parameters.endDate}}"
+  },
+  "response": {
+    "output": "{{body}}"
+  },
+  "_meta": {
+    "label": "Get PTAX FX Rate (BCB)",
+    "description": "Official BCB PTAX buy/sell exchange rate for a currency against BRL."
+  }
+}

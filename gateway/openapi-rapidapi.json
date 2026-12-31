@@ -1,0 +1,759 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Brazil Data Hub",
+    "description": "7 fast pure-HTTP Brazilian data sources in one unified REST API: CNPJ+QSA, PNCP public tenders, NF-e/NFC-e/CT-e XML parser (with 2026 Tax Reform IBS/CBS) & Mod-11 key validator, Central Bank of Brazil (Selic, IPCA, IGP-M, CDI, PTAX, monetary correction & ANBIMA business days), Gupy jobs, QuintoAndar real estate, and Workana+99Freelas freelance projects.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://br-data.diogocrespi.site"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Health Check",
+        "description": "Liveness probe returning service uptime and active data sources.",
+        "tags": [
+          "Meta"
+        ],
+        "responses": {
+          "200": {
+            "description": "Service is healthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "uptimeSeconds": {
+                      "type": "number",
+                      "example": 123.4
+                    },
+                    "sources": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "timestamp": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cnpj/{cnpj}": {
+      "get": {
+        "operationId": "enrichCnpj",
+        "summary": "Enrich Brazilian CNPJ",
+        "description": "Look up a 14-digit Brazilian CNPJ (digits only or formatted) with full company registry + QSA partners via a 4-source cascade (BrasilAPI -> CNPJ.ws -> MinhaReceita -> ReceitaWS).",
+        "tags": [
+          "CNPJ"
+        ],
+        "parameters": [
+          {
+            "name": "cnpj",
+            "in": "path",
+            "required": true,
+            "description": "14-digit CNPJ (digits only or formatted)",
+            "schema": {
+              "type": "string",
+              "example": "33000167000101"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Normalized company record with QSA partners",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid CNPJ"
+          },
+          "404": {
+            "description": "CNPJ not found"
+          }
+        }
+      }
+    },
+    "/v1/pncp": {
+      "get": {
+        "operationId": "searchPncpTenders",
+        "summary": "Search PNCP Public Tenders (Licitacoes)",
+        "description": "Query official Brazilian government procurement notices from pncp.gov.br by date range (YYYYMMDD), modalidade (6 = Pregao Eletronico), and state (UF).",
+        "tags": [
+          "PNCP"
+        ],
+        "parameters": [
+          {
+            "name": "dataInicial",
+            "in": "query",
+            "required": false,
+            "description": "Start date YYYYMMDD",
+            "schema": {
+              "type": "string",
+              "example": "20261201"
+            }
+          },
+          {
+            "name": "dataFinal",
+            "in": "query",
+            "required": false,
+            "description": "End date YYYYMMDD",
+            "schema": {
+              "type": "string",
+              "example": "20261229"
+            }
+          },
+          {
+            "name": "modalidade",
+            "in": "query",
+            "required": false,
+            "description": "Modalidade ID (6 = Pregao Eletronico)",
+            "schema": {
+              "type": "integer",
+              "default": 6
+            }
+          },
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "description": "Page number (>= 1)",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "tamanhoPagina",
+            "in": "query",
+            "required": false,
+            "description": "Items per page (10-50)",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          },
+          {
+            "name": "uf",
+            "in": "query",
+            "required": false,
+            "description": "2-letter Brazilian state code (e.g. SP, RJ, MG)",
+            "schema": {
+              "type": "string",
+              "example": "SP"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated PNCP procurement notices",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/gupy": {
+      "get": {
+        "operationId": "searchGupyJobs",
+        "summary": "Search Gupy Job Postings",
+        "description": "Search tech and corporate job openings across Brazil on portal.gupy.io.",
+        "tags": [
+          "Jobs"
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Search keyword",
+            "schema": {
+              "type": "string",
+              "example": "desenvolvedor"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Max jobs returned (1-50)",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "description": "Pagination offset",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of matching Gupy jobs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/quintoandar": {
+      "get": {
+        "operationId": "searchQuintoAndar",
+        "summary": "Search QuintoAndar Real Estate Listings",
+        "description": "Retrieve Brazilian rental or sale listings from QuintoAndar by location slug.",
+        "tags": [
+          "Real Estate"
+        ],
+        "parameters": [
+          {
+            "name": "location",
+            "in": "query",
+            "required": false,
+            "description": "Location slug (e.g. sao-paulo-sp-brasil)",
+            "schema": {
+              "type": "string",
+              "example": "sao-paulo-sp-brasil"
+            }
+          },
+          {
+            "name": "businessContext",
+            "in": "query",
+            "required": false,
+            "description": "RENT or SALE",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "RENT",
+                "SALE"
+              ],
+              "default": "RENT"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "description": "Listings per page (1-50)",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "description": "Pagination offset",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "QuintoAndar listings with rent, total cost, area, and amenities",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/jobs": {
+      "get": {
+        "operationId": "searchFreelanceJobs",
+        "summary": "Search Workana & 99Freelas Freelance Projects",
+        "description": "Fetch live freelance projects from Workana and 99Freelas with proposal counts and competition-level signals.",
+        "tags": [
+          "Freelance"
+        ],
+        "parameters": [
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "description": "Platform source",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "workana",
+                "99freelas",
+                "both"
+              ],
+              "default": "both"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "description": "Platform category slug",
+            "schema": {
+              "type": "string",
+              "example": "it-programming"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page number (>= 1)",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Merged list of freelance projects",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/nfe/validate-key/{key}": {
+      "get": {
+        "operationId": "validateAccessKey",
+        "summary": "Validate 44-digit Fiscal Access Key",
+        "description": "Validates Mod-11 check digit and issuer CNPJ of any 44-digit Brazilian fiscal key (NF-e 55, NFC-e 65, CT-e 57, MDF-e 58) and decodes UF, issue month, model, series and number.",
+        "tags": [
+          "Access Key"
+        ],
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "description": "44-digit Brazilian fiscal access key",
+            "schema": {
+              "type": "string",
+              "example": "35261233000167000101550010000001231123456780"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Decoded access key and Mod-11 validation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/nfe/parse": {
+      "post": {
+        "operationId": "parseFiscalXml",
+        "summary": "Parse NF-e / NFC-e / CT-e XML",
+        "description": "Parses Brazilian NF-e 4.00, NFC-e or CT-e XML to normalized JSON or CSV. Extracts issuer, recipient, items (NCM, CFOP, ICMS/IPI/PIS/COFINS + IBS/CBS/IS), totals, payments, protocol and consistency warnings.",
+        "tags": [
+          "XML Parser"
+        ],
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "description": "Output format: json (default) or csv",
+            "schema": {
+              "type": "string",
+              "example": "json"
+            }
+          },
+          {
+            "name": "includeItems",
+            "in": "query",
+            "required": false,
+            "description": "Include line items array (default true)",
+            "schema": {
+              "type": "boolean",
+              "example": true
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "xml"
+                ],
+                "properties": {
+                  "xml": {
+                    "type": "string"
+                  },
+                  "format": {
+                    "type": "string"
+                  },
+                  "includeItems": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Normalized JSON fiscal document or CSV",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/bcb/indicators": {
+      "get": {
+        "operationId": "getBrazilMacroIndicators",
+        "summary": "Consolidated Brazil Macro Snapshot",
+        "description": "Returns latest Selic target, IPCA (latest + 12m), IGP-M (latest + 12m), INPC (latest + 12m), CDI (latest + 12m) and official PTAX USD/BRL in a single call.",
+        "tags": [
+          "Indicators"
+        ],
+        "responses": {
+          "200": {
+            "description": "Current Brazil macroeconomic snapshot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/bcb/series/{indicator}": {
+      "get": {
+        "operationId": "getBcbSeries",
+        "summary": "Historical BCB SGS Series",
+        "description": "Queries official Central Bank of Brazil SGS time series by slug (selic, selic_mensal, selic_diaria, ipca, ipca_15, igpm, inpc, cdi, cdi_mensal, tr) or numeric SGS code.",
+        "tags": [
+          "Series"
+        ],
+        "parameters": [
+          {
+            "name": "indicator",
+            "in": "path",
+            "required": true,
+            "description": "Indicator slug or numeric SGS code",
+            "schema": {
+              "type": "string",
+              "example": "ipca"
+            }
+          },
+          {
+            "name": "last",
+            "in": "query",
+            "required": false,
+            "description": "Most recent observations (1-120, default 12)",
+            "schema": {
+              "type": "integer",
+              "example": 12
+            }
+          },
+          {
+            "name": "startDate",
+            "in": "query",
+            "required": false,
+            "description": "Start date YYYY-MM-DD",
+            "schema": {
+              "type": "string",
+              "example": "2026-01-01"
+            }
+          },
+          {
+            "name": "endDate",
+            "in": "query",
+            "required": false,
+            "description": "End date YYYY-MM-DD",
+            "schema": {
+              "type": "string",
+              "example": "2026-12-01"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Historical BCB series and compounded percentage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/bcb/ptax": {
+      "get": {
+        "operationId": "getBcbPtax",
+        "summary": "Official BCB PTAX Exchange Rate",
+        "description": "Official Central Bank of Brazil PTAX buy/sell rates (USD, EUR, GBP, JPY, CAD, CHF, AUD vs BRL) with automatic weekend/holiday fallback.",
+        "tags": [
+          "FX"
+        ],
+        "parameters": [
+          {
+            "name": "currency",
+            "in": "query",
+            "required": false,
+            "description": "ISO currency code (default USD)",
+            "schema": {
+              "type": "string",
+              "example": "USD"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "description": "Target date YYYY-MM-DD",
+            "schema": {
+              "type": "string",
+              "example": "2026-12-29"
+            }
+          },
+          {
+            "name": "startDate",
+            "in": "query",
+            "required": false,
+            "description": "Range start YYYY-MM-DD",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "endDate",
+            "in": "query",
+            "required": false,
+            "description": "Range end YYYY-MM-DD",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Official PTAX FX rate",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/bcb/monetary-correction": {
+      "get": {
+        "operationId": "calculateMonetaryCorrection",
+        "summary": "Brazilian Monetary Correction Calculator",
+        "description": "Compounds a BRL amount across an official BCB monthly index (ipca, igpm, inpc, selic, cdi, tr) with optional monthly interest and auditable monthly breakdown.",
+        "tags": [
+          "Calculators"
+        ],
+        "parameters": [
+          {
+            "name": "amount",
+            "in": "query",
+            "required": true,
+            "description": "Original BRL amount",
+            "schema": {
+              "type": "number",
+              "example": 10000
+            }
+          },
+          {
+            "name": "index",
+            "in": "query",
+            "required": false,
+            "description": "Official BCB index (ipca, igpm, inpc, selic, cdi, tr)",
+            "schema": {
+              "type": "string",
+              "example": "ipca"
+            }
+          },
+          {
+            "name": "startDate",
+            "in": "query",
+            "required": true,
+            "description": "Start date YYYY-MM-DD",
+            "schema": {
+              "type": "string",
+              "example": "2026-01-01"
+            }
+          },
+          {
+            "name": "endDate",
+            "in": "query",
+            "required": true,
+            "description": "End date YYYY-MM-DD",
+            "schema": {
+              "type": "string",
+              "example": "2026-11-30"
+            }
+          },
+          {
+            "name": "interestMonthlyPct",
+            "in": "query",
+            "required": false,
+            "description": "Optional monthly interest percentage",
+            "schema": {
+              "type": "number",
+              "example": 1
+            }
+          },
+          {
+            "name": "interestMode",
+            "in": "query",
+            "required": false,
+            "description": "simple or compound",
+            "schema": {
+              "type": "string",
+              "example": "simple"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Corrected BRL amount and breakdown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/bcb/business-days": {
+      "get": {
+        "operationId": "brazilBusinessDays",
+        "summary": "Brazil Business Days & ANBIMA Holidays",
+        "description": "Lists Brazilian national and ANBIMA banking holidays for a year, counts business days between two dates, or adds business days to a date.",
+        "tags": [
+          "Calendar"
+        ],
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "required": false,
+            "description": "Return holidays for this year",
+            "schema": {
+              "type": "integer",
+              "example": 2026
+            }
+          },
+          {
+            "name": "startDate",
+            "in": "query",
+            "required": false,
+            "description": "Start date YYYY-MM-DD",
+            "schema": {
+              "type": "string",
+              "example": "2026-12-24"
+            }
+          },
+          {
+            "name": "endDate",
+            "in": "query",
+            "required": false,
+            "description": "End date YYYY-MM-DD",
+            "schema": {
+              "type": "string",
+              "example": "2027-01-10"
+            }
+          },
+          {
+            "name": "addDays",
+            "in": "query",
+            "required": false,
+            "description": "Add N business days to startDate",
+            "schema": {
+              "type": "integer",
+              "example": 5
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Holidays or business days result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+[
+  {
+    "name": "key",
+    "type": "text",
+    "label": "44-digit access key",
+    "required": true,
+    "help": "The 44-digit fiscal document access key (digits only)."
+  }
+]

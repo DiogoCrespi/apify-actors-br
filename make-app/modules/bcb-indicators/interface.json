@@ -1,0 +1,22 @@
+[
+  {
+    "name": "country",
+    "type": "text",
+    "label": "Country"
+  },
+  {
+    "name": "source",
+    "type": "text",
+    "label": "Source"
+  },
+  {
+    "name": "retrievedAt",
+    "type": "date",
+    "label": "Retrieved at"
+  },
+  {
+    "name": "indicators",
+    "type": "collection",
+    "label": "Indicators"
+  }
+]

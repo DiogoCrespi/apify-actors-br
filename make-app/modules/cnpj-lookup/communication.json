@@ -1,0 +1,11 @@
+{
+  "url": "/v1/cnpj/{{parameters.cnpj}}",
+  "method": "GET",
+  "response": {
+    "output": "{{body}}"
+  },
+  "_meta": {
+    "label": "Lookup a Company by CNPJ",
+    "description": "Enrich a Brazilian company by CNPJ: registry data + partners (QSA)."
+  }
+}

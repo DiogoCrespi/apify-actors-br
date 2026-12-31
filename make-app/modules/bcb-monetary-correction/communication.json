@@ -1,0 +1,19 @@
+{
+  "url": "/v1/bcb/monetary-correction",
+  "method": "GET",
+  "qs": {
+    "amount": "{{parameters.amount}}",
+    "index": "{{parameters.index}}",
+    "startDate": "{{parameters.startDate}}",
+    "endDate": "{{parameters.endDate}}",
+    "interestMonthlyPct": "{{parameters.interestMonthlyPct}}",
+    "interestMode": "{{parameters.interestMode}}"
+  },
+  "response": {
+    "output": "{{body}}"
+  },
+  "_meta": {
+    "label": "Monetary Correction (BCB)",
+    "description": "Correct a BRL amount by an inflation/rate index over a period, with optional interest."
+  }
+}

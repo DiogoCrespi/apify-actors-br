@@ -1,0 +1,76 @@
+[
+  {
+    "name": "indicator",
+    "type": "text",
+    "label": "Indicator"
+  },
+  {
+    "name": "sgsCode",
+    "type": "number",
+    "label": "SGS code"
+  },
+  {
+    "name": "name",
+    "type": "text",
+    "label": "Name"
+  },
+  {
+    "name": "unit",
+    "type": "text",
+    "label": "Unit"
+  },
+  {
+    "name": "frequency",
+    "type": "text",
+    "label": "Frequency"
+  },
+  {
+    "name": "source",
+    "type": "text",
+    "label": "Source"
+  },
+  {
+    "name": "count",
+    "type": "number",
+    "label": "Count"
+  },
+  {
+    "name": "compoundedPct",
+    "type": "number",
+    "label": "Compounded %"
+  },
+  {
+    "name": "latest",
+    "type": "collection",
+    "label": "Latest",
+    "spec": [
+      {
+        "name": "date",
+        "type": "text",
+        "label": "Date"
+      },
+      {
+        "name": "value",
+        "type": "number",
+        "label": "Value"
+      }
+    ]
+  },
+  {
+    "name": "points",
+    "type": "array",
+    "label": "Points",
+    "spec": [
+      {
+        "name": "date",
+        "type": "text",
+        "label": "Date"
+      },
+      {
+        "name": "value",
+        "type": "number",
+        "label": "Value"
+      }
+    ]
+  }
+]

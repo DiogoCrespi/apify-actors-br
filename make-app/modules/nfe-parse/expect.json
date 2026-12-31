@@ -1,0 +1,31 @@
+[
+  {
+    "name": "xml",
+    "type": "text",
+    "label": "Fiscal XML",
+    "required": true,
+    "help": "The full NF-e / NFC-e / CT-e XML document as text."
+  },
+  {
+    "name": "format",
+    "type": "select",
+    "label": "Output format",
+    "default": "json",
+    "options": [
+      {
+        "label": "JSON",
+        "value": "json"
+      },
+      {
+        "label": "CSV",
+        "value": "csv"
+      }
+    ]
+  },
+  {
+    "name": "includeItems",
+    "type": "boolean",
+    "label": "Include line items",
+    "default": true
+  }
+]

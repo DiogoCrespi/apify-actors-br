@@ -1,0 +1,52 @@
+[
+  {
+    "name": "currency",
+    "type": "text",
+    "label": "Currency"
+  },
+  {
+    "name": "baseCurrency",
+    "type": "text",
+    "label": "Base currency"
+  },
+  {
+    "name": "source",
+    "type": "text",
+    "label": "Source"
+  },
+  {
+    "name": "requestedDate",
+    "type": "text",
+    "label": "Requested date"
+  },
+  {
+    "name": "effectiveDate",
+    "type": "text",
+    "label": "Effective date"
+  },
+  {
+    "name": "fallbackDays",
+    "type": "number",
+    "label": "Fallback days"
+  },
+  {
+    "name": "buyRate",
+    "type": "number",
+    "label": "Buy rate"
+  },
+  {
+    "name": "sellRate",
+    "type": "number",
+    "label": "Sell rate"
+  },
+  {
+    "name": "quotedAt",
+    "type": "text",
+    "label": "Quoted at"
+  },
+  {
+    "name": "bulletinType",
+    "type": "text",
+    "label": "Bulletin type"
+  }
+]

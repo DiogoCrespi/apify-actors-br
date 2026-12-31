@@ -1,0 +1,9 @@
+[
+  {
+    "name": "cnpj",
+    "type": "text",
+    "label": "CNPJ",
+    "required": true,
+    "help": "14-digit CNPJ, digits only (33000167000101) or formatted (33.000.167/0001-01)."
+  }
+]

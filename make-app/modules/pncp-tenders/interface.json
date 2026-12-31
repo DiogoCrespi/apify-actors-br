@@ -1,0 +1,64 @@
+[
+  {
+    "name": "totalRegistros",
+    "type": "number",
+    "label": "Total records"
+  },
+  {
+    "name": "totalPaginas",
+    "type": "number",
+    "label": "Total pages"
+  },
+  {
+    "name": "pagina",
+    "type": "number",
+    "label": "Page"
+  },
+  {
+    "name": "tamanhoPagina",
+    "type": "number",
+    "label": "Page size"
+  },
+  {
+    "name": "count",
+    "type": "number",
+    "label": "Returned on this page"
+  },
+  {
+    "name": "modalidadeId",
+    "type": "number",
+    "label": "Modalidade"
+  },
+  {
+    "name": "tenders",
+    "type": "array",
+    "label": "Tenders",
+    "spec": [
+      {
+        "name": "numeroControlePNCP",
+        "type": "text",
+        "label": "PNCP control number"
+      },
+      {
+        "name": "objetoCompra",
+        "type": "text",
+        "label": "Object"
+      },
+      {
+        "name": "valorTotalEstimado",
+        "type": "number",
+        "label": "Estimated value (BRL)"
+      },
+      {
+        "name": "ufSigla",
+        "type": "text",
+        "label": "UF"
+      },
+      {
+        "name": "pncpUrl",
+        "type": "text",
+        "label": "PNCP URL"
+      }
+    ]
+  }
+]

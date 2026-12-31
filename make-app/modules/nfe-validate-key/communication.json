@@ -1,0 +1,11 @@
+{
+  "url": "/v1/nfe/validate-key/{{parameters.key}}",
+  "method": "GET",
+  "response": {
+    "output": "{{body}}"
+  },
+  "_meta": {
+    "label": "Validate a 44-digit Fiscal Key",
+    "description": "Validate an NF-e/NFC-e/CT-e 44-digit access key: check digit, UF, model, issuer CNPJ."
+  }
+}

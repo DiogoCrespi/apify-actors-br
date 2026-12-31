@@ -1,0 +1,42 @@
+[
+  {
+    "name": "mode",
+    "type": "text",
+    "label": "Mode"
+  },
+  {
+    "name": "calendar",
+    "type": "text",
+    "label": "Calendar"
+  },
+  {
+    "name": "startDate",
+    "type": "text",
+    "label": "Start date"
+  },
+  {
+    "name": "endDate",
+    "type": "text",
+    "label": "End date"
+  },
+  {
+    "name": "addBusinessDays",
+    "type": "number",
+    "label": "Added business days"
+  },
+  {
+    "name": "businessDays",
+    "type": "number",
+    "label": "Business days (count)"
+  },
+  {
+    "name": "resultDate",
+    "type": "text",
+    "label": "Result date"
+  },
+  {
+    "name": "isStartBusinessDay",
+    "type": "boolean",
+    "label": "Start is business day"
+  }
+]

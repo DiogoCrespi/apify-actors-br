@@ -1,0 +1,92 @@
+[
+  {
+    "name": "key",
+    "type": "text",
+    "label": "Key"
+  },
+  {
+    "name": "valid",
+    "type": "boolean",
+    "label": "Valid"
+  },
+  {
+    "name": "checkDigitExpected",
+    "type": "number",
+    "label": "Check digit expected"
+  },
+  {
+    "name": "checkDigitProvided",
+    "type": "number",
+    "label": "Check digit provided"
+  },
+  {
+    "name": "ufCode",
+    "type": "text",
+    "label": "UF code"
+  },
+  {
+    "name": "uf",
+    "type": "text",
+    "label": "UF"
+  },
+  {
+    "name": "stateName",
+    "type": "text",
+    "label": "State"
+  },
+  {
+    "name": "issueYearMonth",
+    "type": "text",
+    "label": "Issue year-month"
+  },
+  {
+    "name": "issuerCnpj",
+    "type": "text",
+    "label": "Issuer CNPJ"
+  },
+  {
+    "name": "issuerCnpjFormatted",
+    "type": "text",
+    "label": "Issuer CNPJ (formatted)"
+  },
+  {
+    "name": "issuerCnpjValid",
+    "type": "boolean",
+    "label": "Issuer CNPJ valid"
+  },
+  {
+    "name": "model",
+    "type": "text",
+    "label": "Model"
+  },
+  {
+    "name": "modelName",
+    "type": "text",
+    "label": "Model name"
+  },
+  {
+    "name": "series",
+    "type": "number",
+    "label": "Series"
+  },
+  {
+    "name": "number",
+    "type": "number",
+    "label": "Number"
+  },
+  {
+    "name": "emissionType",
+    "type": "text",
+    "label": "Emission type"
+  },
+  {
+    "name": "numericCode",
+    "type": "text",
+    "label": "Numeric code"
+  },
+  {
+    "name": "errors",
+    "type": "array",
+    "label": "Errors"
+  }
+]

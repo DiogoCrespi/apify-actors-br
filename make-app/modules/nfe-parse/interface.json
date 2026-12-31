@@ -1,0 +1,32 @@
+[
+  {
+    "name": "docType",
+    "type": "text",
+    "label": "Document type"
+  },
+  {
+    "name": "key",
+    "type": "text",
+    "label": "Access key (44 digits)"
+  },
+  {
+    "name": "emit",
+    "type": "collection",
+    "label": "Issuer (emitente)"
+  },
+  {
+    "name": "dest",
+    "type": "collection",
+    "label": "Recipient (destinatário)"
+  },
+  {
+    "name": "total",
+    "type": "collection",
+    "label": "Totals"
+  },
+  {
+    "name": "items",
+    "type": "array",
+    "label": "Line items"
+  }
+]

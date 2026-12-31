@@ -1,0 +1,39 @@
+[
+  {
+    "name": "dataInicial",
+    "type": "text",
+    "label": "Start date (YYYYMMDD)",
+    "help": "Publication start date, format YYYYMMDD (e.g. 20261201)."
+  },
+  {
+    "name": "dataFinal",
+    "type": "text",
+    "label": "End date (YYYYMMDD)",
+    "help": "Publication end date, format YYYYMMDD."
+  },
+  {
+    "name": "modalidade",
+    "type": "number",
+    "label": "Modalidade (code)",
+    "help": "PNCP modalidade code (integer). Leave empty for all."
+  },
+  {
+    "name": "uf",
+    "type": "text",
+    "label": "UF (state)",
+    "help": "2-letter Brazilian state code, e.g. SP, RJ. Leave empty for all."
+  },
+  {
+    "name": "pagina",
+    "type": "number",
+    "label": "Page",
+    "default": 1
+  },
+  {
+    "name": "tamanhoPagina",
+    "type": "number",
+    "label": "Page size",
+    "default": 10,
+    "help": "Results per page (1-50)."
+  }
+]

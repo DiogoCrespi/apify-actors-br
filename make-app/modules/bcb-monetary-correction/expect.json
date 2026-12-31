@@ -1,0 +1,74 @@
+[
+  {
+    "name": "amount",
+    "type": "number",
+    "label": "Amount (BRL)",
+    "required": true
+  },
+  {
+    "name": "startDate",
+    "type": "text",
+    "label": "Start date (YYYY-MM-DD)",
+    "required": true
+  },
+  {
+    "name": "endDate",
+    "type": "text",
+    "label": "End date (YYYY-MM-DD)",
+    "required": true
+  },
+  {
+    "name": "index",
+    "type": "select",
+    "label": "Index",
+    "default": "ipca",
+    "options": [
+      {
+        "label": "IPCA",
+        "value": "ipca"
+      },
+      {
+        "label": "IGP-M",
+        "value": "igpm"
+      },
+      {
+        "label": "INPC",
+        "value": "inpc"
+      },
+      {
+        "label": "Selic",
+        "value": "selic"
+      },
+      {
+        "label": "CDI",
+        "value": "cdi"
+      },
+      {
+        "label": "TR",
+        "value": "tr"
+      }
+    ]
+  },
+  {
+    "name": "interestMonthlyPct",
+    "type": "number",
+    "label": "Monthly interest %",
+    "default": 0
+  },
+  {
+    "name": "interestMode",
+    "type": "select",
+    "label": "Interest mode",
+    "default": "simple",
+    "options": [
+      {
+        "label": "Simple",
+        "value": "simple"
+      },
+      {
+        "label": "Compound",
+        "value": "compound"
+      }
+    ]
+  }
+]

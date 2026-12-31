@@ -1,0 +1,67 @@
+[
+  {
+    "name": "index",
+    "type": "text",
+    "label": "Index"
+  },
+  {
+    "name": "indexName",
+    "type": "text",
+    "label": "Index name"
+  },
+  {
+    "name": "sgsCode",
+    "type": "number",
+    "label": "SGS code"
+  },
+  {
+    "name": "startDate",
+    "type": "text",
+    "label": "Start date"
+  },
+  {
+    "name": "endDate",
+    "type": "text",
+    "label": "End date"
+  },
+  {
+    "name": "monthsApplied",
+    "type": "number",
+    "label": "Months applied"
+  },
+  {
+    "name": "originalAmount",
+    "type": "number",
+    "label": "Original amount"
+  },
+  {
+    "name": "correctionFactor",
+    "type": "number",
+    "label": "Correction factor"
+  },
+  {
+    "name": "correctionPct",
+    "type": "number",
+    "label": "Correction %"
+  },
+  {
+    "name": "correctedAmount",
+    "type": "number",
+    "label": "Corrected amount"
+  },
+  {
+    "name": "interestAmount",
+    "type": "number",
+    "label": "Interest amount"
+  },
+  {
+    "name": "totalAmount",
+    "type": "number",
+    "label": "Total amount"
+  },
+  {
+    "name": "breakdown",
+    "type": "array",
+    "label": "Monthly breakdown"
+  }
+]
