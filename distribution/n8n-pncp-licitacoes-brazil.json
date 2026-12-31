@@ -1,144 +1,315 @@
 {
-  "name": "Brazil Public Tenders (PNCP) - AI Bid Qualification & Slack/Sheets Alerts",
+  "name": "Brazil Public Tenders (PNCP) - AI Bid Analyst Agent, Persistent Dedup & Multi-Channel Alerts",
   "nodes": [
+    {
+      "parameters": {
+        "content": "@[youtube](W8eO2jx88cI)\n\n## Brazil Public Tenders (PNCP) \u2014 AI Bid Intelligence & Multi-Channel Pipeline\n\nAutomates daily & on-demand monitoring of Brazilian federal, state, and municipal procurement notices from **PNCP (Lei 14.133/2021)**, persists deduplication against Google Sheets, enriches the contracting agency via **Receita Federal CNPJ**, scores bid fit with an **AI Agent + Structured Output Parser**, and routes alerts across **Slack, Gmail, Google Sheets, and CSV**.\n\n### Architecture at a glance\n1. **Dual Triggers:** Weekday 08:00 schedule + interactive n8n Form Trigger for ad-hoc searches.\n2. **Persistent Deduplication:** Compares new PNCP notices against your Google Sheets tracker before spending AI tokens.\n3. **CNPJ Agency Enrichment:** Appends legal entity data, CNAE, and location for every qualified agency.\n4. **AI Bid Analyst Agent:** Returns structured JSON (`fitScore`, `priorityTier`, `keyRisks`, `recommendedAction`).\n5. **Tiered Routing & Error Ops:** Routes `CRITICAL` / `QUALIFIED` / `WATCHLIST` + dedicated Error Trigger.",
+        "height": 460,
+        "width": 560,
+        "color": 4
+      },
+      "id": "5e686d92-b253-4d8c-8a6e-977cfac00f03",
+      "name": "Sticky Note - Overview & Walkthrough",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -340
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Setup & Credentials (3 minutes)\n\n1. **Apify API Token:** Add an environment variable `APIFY_TOKEN` (or HTTP Query Auth credential) using your free or paid Apify account (`Doid17/pncp-licitacoes-brazil` & `Doid17/brazil-cnpj-enricher`).\n2. **OpenAI API Key:** Connect your OpenAI credential to **OpenAI Chat Model (GPT-4o-mini)**.\n3. **Google Sheets:** Create a sheet named `PNCP_Bids` with header `numeroControlePNCP` in column A and link it to both Google Sheets nodes.\n4. **Slack & Gmail:** Select your bid-alerts Slack channel and commercial team email recipient.\n5. **Customize ICP:** Edit **Configure ICP & Search Filters** with your target Brazilian states (`UF`), keywords, and minimum contract value.",
+        "height": 460,
+        "width": 560,
+        "color": 5
+      },
+      "id": "23f80865-cd7f-4f9b-bdde-f3569daa6714",
+      "name": "Sticky Note - Setup & Credentials",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        520,
+        -340
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 1. Dual Triggers & ICP Configuration\nRuns automatically on weekdays at 08:00 BRT, or on demand via the built-in **n8n Form Trigger** (allowing sales/bid managers to search any state or keyword without editing the workflow).",
+        "height": 540,
+        "width": 660,
+        "color": 7
+      },
+      "id": "1dc74348-5a7e-461d-ab30-2f19bc02b674",
+      "name": "Sticky Note - Triggers & ICP",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        150
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 2. Ingestion, Persistent Deduplication & Guardrails\nFetches PNCP tenders with 3x retry + error branch, checks previously stored IDs in Google Sheets to skip already-processed notices, deduplicates within the batch, normalizes accents, and scores ICP eligibility.",
+        "height": 540,
+        "width": 1160,
+        "color": 6
+      },
+      "id": "5db53a8a-ca5c-43b9-a2d5-d093385039a7",
+      "name": "Sticky Note - Ingestion & Deduplication",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        620,
+        150
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 3. Agency CNPJ Enrichment & AI Bid Analyst Agent\nEnriches each qualified contracting agency with official Receita Federal CNPJ data, merges tender + agency context, and runs an **AI Agent + Structured Output Parser** to produce auditable bid intelligence.",
+        "height": 540,
+        "width": 1240,
+        "color": 3
+      },
+      "id": "41ea6841-ec92-4fbe-98b8-402c9e9cbde5",
+      "name": "Sticky Note - Enrichment & AI Agent",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1820,
+        150
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 4. Tiered Routing, Reporting & Error Operations\n- **CRITICAL (Score >= 80):** Instant Slack alert + Gmail executive brief + Google Sheets + CSV.\n- **QUALIFIED (Score 55-79):** Logged to Google Sheets + daily CSV export.\n- **WATCHLIST (< 55):** Summarized for weekly review.\n- **Error Trigger (bottom lane):** Captures any runtime/API failure and notifies `#ops-alerts`.",
+        "height": 760,
+        "width": 760,
+        "color": 2
+      },
+      "id": "f6ac1084-d74f-4663-a2e4-e0aff76b8d44",
+      "name": "Sticky Note - Outputs & Error Handling",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3100,
+        150
+      ]
+    },
     {
       "parameters": {
         "rule": {
           "interval": [
             {
               "field": "cronExpression",
-              "expression": "0 7 * * 1-5"
+              "expression": "0 8 * * 1-5"
             }
           ]
         }
       },
-      "id": "aca5f3ef-e0cd-4dbc-accb-e0b7a1fc7a9d",
-      "name": "Schedule Trigger",
+      "id": "a1f5b43a-bb79-4461-bbe5-7352bef6a957",
+      "name": "Daily Weekday Trigger (08:00)",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        140,
-        560
+        -20,
+        280
       ]
     },
     {
       "parameters": {
-        "mode": "manual",
-        "includeOtherFields": false,
-        "assignments": {
-          "assignments": [
+        "formTitle": "PNCP On-Demand Tender Search",
+        "formDescription": "Run an ad-hoc Brazilian public tender qualification search by state, keywords, and minimum value.",
+        "formFields": {
+          "values": [
             {
-              "id": "c2c9a1cf-e9ee-4eac-a6db-ce6fbc9e9f8a",
-              "name": "uf",
-              "value": "SP",
-              "type": "string"
+              "fieldLabel": "State (UF)",
+              "fieldType": "text",
+              "placeholder": "SP",
+              "requiredField": false
             },
             {
-              "id": "4bfd9a7b-b4ad-4abb-bffc-dde0a6a8b5d0",
-              "name": "daysBack",
-              "value": 7,
-              "type": "number"
+              "fieldLabel": "Target Keywords (comma-separated)",
+              "fieldType": "text",
+              "placeholder": "software, cloud, desenvolvimento, dados",
+              "requiredField": false
             },
             {
-              "id": "8b3c8bed-a2ef-4f0b-b8cb-f8d6ee7f0ef7",
-              "name": "modalidades",
-              "value": "={{ [6] }}",
-              "type": "array"
-            },
-            {
-              "id": "c4a2a4cd-b9db-4c0a-b3ec-ac2f8c0cc9b0",
-              "name": "maxItems",
-              "value": 50,
-              "type": "number"
-            },
-            {
-              "id": "4d6d6aeb-a1fe-4c8c-a8eb-cba1b6a2bef9",
-              "name": "minEstimatedValueBrl",
-              "value": 50000,
-              "type": "number"
-            },
-            {
-              "id": "a4b5ef5d-cdca-4c9b-b5fa-e9a8ade0e8e1",
-              "name": "keywords",
-              "value": "software,cloud,data,analytics,ti,sistema",
-              "type": "string"
-            },
-            {
-              "id": "8a6ba2fc-b7be-4b0c-ab3d-b4c0f4cb2e4d",
-              "name": "icpSummary",
-              "value": "B2G software, cloud infrastructure, data analytics, and IT consulting vendor targeting mid-to-large Brazilian public sector tenders with clear technical scope and actionable submission timelines.",
-              "type": "string"
+              "fieldLabel": "Minimum Contract Value (BRL)",
+              "fieldType": "number",
+              "placeholder": "50000",
+              "requiredField": false
             }
           ]
         },
         "options": {}
       },
-      "id": "7d7e1e0d-a4cf-4d9e-a5ee-aa3b8f0fdc7d",
+      "id": "20e14f72-d1ff-443f-869d-d4d876f0d9f2",
+      "name": "On-Demand Search Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -20,
+        480
+      ],
+      "webhookId": "dc8e6fb2-82a2-4ada-87c9-a49c00155575"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "13cfd281-7816-4e5d-9640-2dc7b396c854",
+              "name": "targetUf",
+              "value": "={{ ($json['State (UF)'] || 'SP').toUpperCase().trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "d4fc45fd-6544-46fa-bcc1-136df51d5a01",
+              "name": "targetKeywords",
+              "value": "={{ $json['Target Keywords (comma-separated)'] || 'software,nuvem,cloud,desenvolvimento,sistema,dados,automacao,ia' }}",
+              "type": "string"
+            },
+            {
+              "id": "aaa89ec0-48cd-48aa-9903-0229d585635b",
+              "name": "minValueBrl",
+              "value": "={{ Number($json['Minimum Contract Value (BRL)'] || 50000) }}",
+              "type": "number"
+            },
+            {
+              "id": "0290a42d-f7f3-4487-a303-238e596a391e",
+              "name": "modalidade",
+              "value": 6,
+              "type": "number"
+            },
+            {
+              "id": "587eecc7-1fab-45cb-84c1-c0eaba88d8b6",
+              "name": "lookbackDays",
+              "value": 7,
+              "type": "number"
+            },
+            {
+              "id": "2ec1d424-1da1-491e-abe9-da810737ef5b",
+              "name": "maxItems",
+              "value": 40,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "97ae3f71-b4ac-4dd9-88a4-f38218b372d6",
       "name": "Configure ICP & Search Filters",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        400,
-        560
+        320,
+        380
       ]
     },
     {
       "parameters": {
         "method": "POST",
         "url": "https://api.apify.com/v2/acts/Doid17~pncp-licitacoes-brazil/run-sync-get-dataset-items",
-        "sendHeaders": true,
-        "headerParameters": {
+        "sendQuery": true,
+        "queryParameters": {
           "parameters": [
             {
-              "name": "Authorization",
-              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
+              "name": "token",
+              "value": "={{ $env.APIFY_TOKEN }}"
             }
           ]
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ uf: $json.uf, daysBack: $json.daysBack, modalidades: $json.modalidades, maxItems: $json.maxItems, minEstimatedValue: $json.minEstimatedValueBrl, keywords: $json.keywords.split(',').map((k) => k.trim()).filter(Boolean), maxPagesPerModalidade: 60 }) }}",
+        "jsonBody": "={{ JSON.stringify({ uf: $json.targetUf, modalidade: $json.modalidade, diasAtras: $json.lookbackDays, maxItems: $json.maxItems }) }}",
         "options": {
           "timeout": 90000
         }
       },
-      "id": "3b6c2cce-b2df-4d2f-a6ea-cbdfc8cde3e3",
+      "id": "70d55e3e-95f4-4d26-8764-632f244b17e4",
       "name": "Fetch PNCP Tenders (Apify)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
         680,
-        560
+        320
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "PNCP_Bids",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "83114fca-e9c7-41c9-aae6-f3a1e1cefea6",
+      "name": "Read Tracked Tenders (Google Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        680,
+        520
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "fieldsToMatchString": "numeroControlePNCP",
+        "joinMode": "keepNonMatches",
+        "outputDataFrom": "input1",
+        "options": {}
+      },
+      "id": "c080463f-7699-4a94-95d7-edbd6e392520",
+      "name": "Exclude Previously Tracked",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        960,
+        380
       ]
     },
     {
       "parameters": {
-        "operation": "removeDuplicateInputItems",
         "compare": "selectedFields",
         "fieldsToCompare": "numeroControlePNCP",
         "options": {}
       },
-      "id": "8e1cfa8d-db4a-4e4c-baef-baa0f7d8d2e0",
-      "name": "Deduplicate by Tender ID",
+      "id": "6ee2ebc1-fbe6-444a-9fdf-7ec828554174",
+      "name": "Remove Batch Duplicates",
       "type": "n8n-nodes-base.removeDuplicates",
       "typeVersion": 2,
       "position": [
-        960,
-        560
+        1180,
+        380
       ]
     },
     {
       "parameters": {
-        "mode": "runOnceForAllItems",
-        "jsCode": "// Filter PNCP tenders against ICP minimum value, keywords, and deadline rules.\nconst config = $('Configure ICP & Search Filters').first().json;\nconst minValue = Number(config.minEstimatedValueBrl || 0);\nconst configuredKeywords = String(config.keywords || '')\n  .split(',')\n  .map((item) => item.trim().toLowerCase())\n  .filter(Boolean);\n\nconst MS_PER_DAY = 24 * 60 * 60 * 1000;\nconst nowMs = Date.now();\n\nconst normalizeText = (value) =>\n  String(value || '')\n    .normalize('NFD')\n    .replace(/[\\u0300-\\u036f]/g, '')\n    .toLowerCase();\n\nreturn $input.all().map((item) => {\n  const tender = item.json || {};\n  const tenderId = String(tender.numeroControlePNCP || '').trim();\n  const hasValidId = tenderId.length > 0;\n\n  const estimatedValue = Number(tender.valorTotalEstimado ?? 0);\n  const meetsMinValue = Number.isFinite(estimatedValue) && estimatedValue >= minValue;\n\n  const normalizedScope = normalizeText(tender.objetoCompra);\n  const actorKeywords = Array.isArray(tender.matchedKeywords)\n    ? tender.matchedKeywords.map((k) => String(k).trim().toLowerCase()).filter(Boolean)\n    : [];\n  const localKeywords = configuredKeywords.filter((kw) => normalizedScope.includes(kw));\n  const matchedKeywords = Array.from(new Set([...actorKeywords, ...localKeywords]));\n  const hasKeywordMatch = configuredKeywords.length === 0 || matchedKeywords.length > 0;\n\n  let daysUntilDeadline = null;\n  if (tender.dataEncerramentoProposta) {\n    const deadlineMs = Date.parse(tender.dataEncerramentoProposta);\n    if (!Number.isNaN(deadlineMs)) {\n      daysUntilDeadline = Math.ceil((deadlineMs - nowMs) / MS_PER_DAY);\n    }\n  }\n  const hasOpenDeadline = daysUntilDeadline === null || daysUntilDeadline >= 0;\n\n  const filterReasons = [];\n  if (!hasValidId) filterReasons.push('missing_tender_id');\n  if (!meetsMinValue) filterReasons.push('below_min_value');\n  if (!hasKeywordMatch) filterReasons.push('no_keyword_match');\n  if (!hasOpenDeadline) filterReasons.push('deadline_passed');\n\n  const passesPreFilter = filterReasons.length === 0;\n\n  return {\n    json: {\n      ...tender,\n      valorTotalEstimado: estimatedValue,\n      matchedKeywords,\n      daysUntilDeadline,\n      passesPreFilter,\n      filterReasons,\n      targetIcpSummary: config.icpSummary,\n    },\n  };\n});"
+        "jsCode": "const cfg = $('Configure ICP & Search Filters').first().json;\nconst minVal = Number(cfg.minValueBrl || 50000);\nconst keywords = String(cfg.targetKeywords || '')\n  .split(',')\n  .map(k => k.trim().toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, ''))\n  .filter(Boolean);\n\nconst nowMs = Date.now();\nconst out = [];\n\nfor (const item of $input.all()) {\n  const d = item.json || {};\n  if (!d.numeroControlePNCP && !d.objetoCompra) continue;\n\n  const objRaw = String(d.objetoCompra || d.descricao || '');\n  const objNorm = objRaw.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');\n  const val = Number(d.valorTotalEstimado ?? d.valorEstimado ?? 0);\n  const matchedKeywords = keywords.filter(k => objNorm.includes(k));\n\n  let daysUntilClosing = null;\n  const closeRaw = d.dataEncerramentoProposta || d.dataAberturaProposta || null;\n  if (closeRaw && !Number.isNaN(Date.parse(closeRaw))) {\n    daysUntilClosing = Math.ceil((Date.parse(closeRaw) - nowMs) / 86400000);\n  }\n\n  const agencyCnpj = String(d.orgaoEntidade?.cnpj || d.cnpjOrgao || '').replace(/\\D+/g, '');\n  const icpMatch = (val >= minVal || val === 0) && (keywords.length === 0 || matchedKeywords.length > 0);\n  const budgetTier = val >= 250000 ? 'enterprise' : val >= minVal ? 'midmarket' : 'below_threshold';\n\n  out.push({\n    json: {\n      ...d,\n      numeroControlePNCP: d.numeroControlePNCP || `pncp-${out.length + 1}`,\n      agencyCnpj,\n      valorTotalEstimado: val,\n      matchedKeywords,\n      daysUntilClosing,\n      budgetTier,\n      icpMatch,\n      icpRejectionReason: icpMatch ? null : (val < minVal ? 'below_min_budget' : 'no_keyword_match'),\n    }\n  });\n}\nreturn out;\n"
       },
-      "id": "8af4fd7a-dfad-4aeb-baaf-f0baa9a8c0b3",
-      "name": "Filter by Value & Keywords",
+      "id": "593e0ac5-c406-4fb0-bbc4-61659482a916",
+      "name": "Normalize & Evaluate ICP Rules",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1240,
-        560
+        1380,
+        380
       ]
     },
     {
@@ -152,8 +323,8 @@
           },
           "conditions": [
             {
-              "id": "a8e5f0ad-c9df-4b0c-a7db-eef7f5b3eb4e",
-              "leftValue": "={{ $json.passesPreFilter }}",
+              "id": "245063d8-e9c7-4ae8-bfd5-38f2a0f72ea8",
+              "leftValue": "={{ $json.icpMatch }}",
               "rightValue": true,
               "operator": {
                 "type": "boolean",
@@ -166,146 +337,207 @@
         },
         "options": {}
       },
-      "id": "9b3d4e3b-e4ad-4cce-b0ad-f5e2d4d3b1cd",
+      "id": "622f3059-aaf9-4ac5-b391-2777a538ef89",
       "name": "Matches Target ICP?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1500,
-        560
+        1580,
+        380
       ]
     },
     {
-      "parameters": {},
-      "id": "0ac5acbc-df0f-4b1b-a6db-bc7dfeca4d7f",
-      "name": "Summarize Filtered Out",
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
+      "parameters": {
+        "jsCode": "const rejected = $input.all().map(i => i.json);\nconst byReason = {};\nfor (const r of rejected) {\n  const k = r.icpRejectionReason || 'other';\n  byReason[k] = (byReason[k] || 0) + 1;\n}\nreturn [{ json: { filteredOutCount: rejected.length, breakdownByReason: byReason, auditedAt: new Date().toISOString() } }];\n"
+      },
+      "id": "507e0345-2a01-46a3-ab07-46bfcb0dbd6b",
+      "name": "Audit Filtered-Out Metrics",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
       "position": [
-        1780,
-        760
+        1580,
+        560
       ]
     },
     {
       "parameters": {
         "method": "POST",
         "url": "https://api.apify.com/v2/acts/Doid17~brazil-cnpj-enricher/run-sync-get-dataset-items",
-        "sendHeaders": true,
-        "headerParameters": {
+        "sendQuery": true,
+        "queryParameters": {
           "parameters": [
             {
-              "name": "Authorization",
-              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
+              "name": "token",
+              "value": "={{ $env.APIFY_TOKEN }}"
             }
           ]
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ cnpjs: [$json.orgaoCnpj].filter(Boolean), concurrency: 1, delayMs: 350, includeFailedRecords: true }) }}",
+        "jsonBody": "={{ JSON.stringify({ cnpjs: [$json.agencyCnpj].filter(Boolean) }) }}",
         "options": {
-          "timeout": 60000
+          "timeout": 45000
         }
       },
-      "id": "f7fc9b0f-d7ad-4f0c-ad7b-d7fb4cf7b2ab",
+      "id": "2f65e337-616a-4f4c-9f65-e430ff28737b",
       "name": "Enrich Agency CNPJ (Apify)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1780,
-        460
+        1880,
+        260
       ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
       "onError": "continueRegularOutput"
     },
     {
       "parameters": {
         "mode": "combine",
         "combineBy": "combineByPosition",
-        "options": {
-          "includeUnpaired": true
-        }
+        "options": {}
       },
-      "id": "bb5bc7bc-a2cc-4f2f-b3ff-f7cc6c8ca2bf",
+      "id": "dfbc92ff-f3d5-49c1-8daf-30ac90e72196",
       "name": "Merge Tender & Agency Data",
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
       "position": [
-        2060,
+        2120,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze this Brazilian public procurement notice (PNCP / Lei 14.133/2021) for B2B bid qualification.\n\nTender ID: {{ $json.numeroControlePNCP }}\nObject: {{ $json.objetoCompra }}\nEstimated Value (BRL): {{ $json.valorTotalEstimado }}\nBudget Tier: {{ $json.budgetTier }}\nMatched ICP Keywords: {{ ($json.matchedKeywords || []).join(', ') }}\nDays Until Proposal Closing: {{ $json.daysUntilClosing ?? 'Unknown' }}\nState (UF): {{ $json.ufSigla || $json.uf || 'N/A' }}\nContracting Agency: {{ $json.razaoSocial || $json.orgaoEntidade?.razaoSocial || 'N/A' }} (CNPJ: {{ $json.agencyCnpj }})\nAgency CNAE / City: {{ $json.cnaeFiscalDescricao || 'N/A' }} - {{ $json.municipio || 'N/A' }}\nURL: {{ $json.pncpUrl || 'https://pncp.gov.br' }}\n\nReturn a strict JSON object with fitScore (0-100), priorityTier (CRITICAL if >=80, QUALIFIED if 55-79, WATCHLIST if <55), estimatedCompetition (LOW|MEDIUM|HIGH), keyRisks (array of 1-3 short strings), recommendedAction, and executiveSummary (max 2 sentences).",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a senior Brazilian public procurement (Licitacoes / Lei 14.133/2021) bid analyst. Evaluate technical scope clarity, budget adequacy, deadline urgency, and agency profile strictly and conservatively."
+        }
+      },
+      "id": "63031915-6817-4aa5-926a-fd4a4ba7bba5",
+      "name": "AI Bid Analyst Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        2380,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "39b88d6f-a229-42c4-b653-d3a5d07e7df3",
+      "name": "OpenAI Chat Model (GPT-4o-mini)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        2340,
         560
       ]
     },
     {
       "parameters": {
-        "resource": "text",
-        "operation": "message",
-        "modelId": {
-          "__rl": true,
-          "value": "gpt-4o-mini",
-          "mode": "list",
-          "cachedResultName": "GPT-4O-MINI"
-        },
-        "messages": {
-          "values": [
-            {
-              "role": "system",
-              "content": "You are a senior B2G bid analyst evaluating Brazilian public procurement notices from PNCP. Score each tender against the target Ideal Customer Profile (ICP) and respond strictly with valid JSON containing: fitScore (integer 0 to 100), executiveSummary (string, concise 2-sentence summary in English), keyRequirements (array of short English strings), and recommendedAction (one of: bid, review, skip)."
-            },
-            {
-              "role": "user",
-              "content": "=Target ICP:\n{{ $('Configure ICP & Search Filters').first().json.icpSummary }}\n\nTender Details:\n- Tender ID: {{ $json.numeroControlePNCP }}\n- Scope (objetoCompra): {{ $json.objetoCompra }}\n- Modality: {{ $json.modalidadeNome || 'N/A' }}\n- Estimated Value (BRL): {{ $json.valorTotalEstimado }}\n- Proposal Deadline: {{ $json.dataEncerramentoProposta || 'N/A' }} ({{ $json.daysUntilDeadline !== null ? $json.daysUntilDeadline + ' days remaining' : 'unknown timeline' }})\n- Location: {{ $json.municipioNome || 'N/A' }} - {{ $json.ufSigla || 'N/A' }}\n- Matched Keywords: {{ ($json.matchedKeywords || []).join(', ') }}\n\nEnriched Buying Agency:\n- Legal Name: {{ $json.razaoSocial || $json.orgaoRazaoSocial || 'N/A' }}\n- Registration Status: {{ $json.situacaoCadastral || 'Unknown' }}\n- Primary Industry (CNAE): {{ $json.cnaePrincipal ? $json.cnaePrincipal.descricao : 'Not available' }}\n- Share Capital (BRL): {{ $json.capitalSocial || 0 }}"
-            }
-          ]
-        },
-        "jsonOutput": true,
-        "options": {
-          "temperature": 0.2
-        }
+        "jsonSchemaExample": "{\n  \"fitScore\": 86,\n  \"priorityTier\": \"CRITICAL\",\n  \"estimatedCompetition\": \"MEDIUM\",\n  \"keyRisks\": [\n    \"Tight proposal window under 7 days\",\n    \"Requires prior public sector technical certificate\"\n  ],\n  \"recommendedAction\": \"Download edital immediately and assign pre-sales engineer for compliance check.\",\n  \"executiveSummary\": \"High-value cloud modernization tender aligned with core capabilities and strong agency budget.\"\n}"
       },
-      "id": "3f7dcdba-be5f-4c0c-b5ee-d3e6eb5a0d4c",
-      "name": "AI Bid Fit Scorer",
-      "type": "@n8n/n8n-nodes-langchain.openAi",
-      "typeVersion": 1.8,
+      "id": "50532731-03c5-4f34-884c-498bf8b55e39",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
       "position": [
-        2320,
-        500
-      ],
-      "credentials": {
-        "openAiApi": {
-          "id": "",
-          "name": "OpenAI account"
-        }
-      }
+        2580,
+        560
+      ]
     },
     {
       "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 2
-          },
-          "conditions": [
-            {
-              "id": "3b6bcc8e-af3c-4d1d-b4bc-a4d5bab5d9ce",
-              "leftValue": "={{ Number($json.message?.content?.fitScore ?? $json.fitScore ?? 0) }}",
-              "rightValue": 75,
-              "operator": {
-                "type": "number",
-                "operation": "gte"
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
+        "jsCode": "const merged = $('Merge Tender & Agency Data').all();\nconst aiOut = $input.all();\nreturn aiOut.map((item, idx) => {\n  const base = merged[idx]?.json || {};\n  const parsed = item.json?.output || item.json || {};\n  const score = Number(parsed.fitScore ?? 0);\n  const tier = parsed.priorityTier || (score >= 80 ? 'CRITICAL' : score >= 55 ? 'QUALIFIED' : 'WATCHLIST');\n  return {\n    json: {\n      numeroControlePNCP: base.numeroControlePNCP,\n      uf: base.ufSigla || base.uf || '',\n      agencyName: base.razaoSocial || base.orgaoEntidade?.razaoSocial || '',\n      agencyCnpj: base.agencyCnpj || '',\n      objetoCompra: base.objetoCompra || '',\n      valorTotalEstimado: base.valorTotalEstimado || 0,\n      daysUntilClosing: base.daysUntilClosing,\n      pncpUrl: base.pncpUrl || '',\n      fitScore: score,\n      priorityTier: tier,\n      estimatedCompetition: parsed.estimatedCompetition || 'MEDIUM',\n      keyRisks: Array.isArray(parsed.keyRisks) ? parsed.keyRisks.join(' | ') : '',\n      recommendedAction: parsed.recommendedAction || '',\n      executiveSummary: parsed.executiveSummary || '',\n      analyzedAt: new Date().toISOString(),\n    }\n  };\n});\n"
       },
-      "id": "ab0d9e0d-bfae-4f1d-a4cb-f8ac3b3fd4b4",
-      "name": "High-Priority Bid? (Score >= 75)",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
+      "id": "e1df2cce-1aa9-473a-9d67-da91978a6fe3",
+      "name": "Build Final Bid Intelligence Record",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
       "position": [
-        2580,
-        500
+        2720,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "b0fb2012-3e86-403c-bae5-41237f1c9047",
+                    "leftValue": "={{ $json.priorityTier }}",
+                    "rightValue": "CRITICAL",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "CRITICAL"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "2499b182-14bc-4151-a0cf-a3d9997cf764",
+                    "leftValue": "={{ $json.priorityTier }}",
+                    "rightValue": "QUALIFIED",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "QUALIFIED"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "WATCHLIST"
+        }
+      },
+      "id": "8d391842-33eb-4373-92bf-59249c22ab8b",
+      "name": "Route by Priority Tier",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2920,
+        340
       ]
     },
     {
@@ -313,179 +545,154 @@
         "select": "channel",
         "channelId": {
           "__rl": true,
-          "value": "",
+          "value": "C00000000",
           "mode": "id"
         },
-        "text": "=*High-Priority Brazil Public Tender (Fit Score: {{ $json.message?.content?.fitScore ?? $json.fitScore }}/100)*\n*Action:* {{ ($json.message?.content?.recommendedAction ?? $json.recommendedAction ?? 'review').toUpperCase() }}\n*Scope:* {{ $('Merge Tender & Agency Data').item.json.objetoCompra }}\n*Agency:* {{ $('Merge Tender & Agency Data').item.json.orgaoRazaoSocial }} ({{ $('Merge Tender & Agency Data').item.json.ufSigla }})\n*Estimated Value:* BRL {{ $('Merge Tender & Agency Data').item.json.valorTotalEstimado }}\n*Proposal Deadline:* {{ $('Merge Tender & Agency Data').item.json.dataEncerramentoProposta || 'N/A' }} ({{ $('Merge Tender & Agency Data').item.json.daysUntilDeadline ?? 'N/A' }} days)\n*AI Summary:* {{ $json.message?.content?.executiveSummary ?? $json.executiveSummary }}\n*PNCP Notice:* {{ $('Merge Tender & Agency Data').item.json.pncpUrl }}",
+        "text": "=*CRITICAL PNCP Bid Match (Score {{ $json.fitScore }}/100)*\n*Agency:* {{ $json.agencyName }} ({{ $json.uf }})\n*Estimated Value:* R$ {{ $json.valorTotalEstimado }}\n*Closing in:* {{ $json.daysUntilClosing ?? 'N/A' }} days\n*Summary:* {{ $json.executiveSummary }}\n*Risks:* {{ $json.keyRisks }}\n*Next Step:* {{ $json.recommendedAction }}\n*Link:* {{ $json.pncpUrl }}",
         "otherOptions": {}
       },
-      "id": "7e9d7e7c-a2be-4e2d-b1bf-aec2fc3ff9a1",
-      "name": "Send Slack Bid Alert",
+      "id": "7d864b5a-d181-4462-9d80-b80e9687697d",
+      "name": "Send Urgent Slack Alert",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
       "position": [
-        2860,
-        420
-      ],
-      "credentials": {
-        "slackApi": {
-          "id": "",
-          "name": "Slack account"
-        }
-      }
+        3220,
+        220
+      ]
     },
     {
       "parameters": {
-        "operation": "append",
+        "sendTo": "bids-team@yourcompany.com",
+        "subject": "=[CRITICAL PNCP Bid {{ $json.fitScore }}/100] {{ $json.agencyName }} - R$ {{ $json.valorTotalEstimado }}",
+        "emailType": "text",
+        "message": "=New high-fit Brazilian public tender detected by PNCP AI Bid Intelligence.\n\nPNCP ID: {{ $json.numeroControlePNCP }}\nAgency: {{ $json.agencyName }} (CNPJ: {{ $json.agencyCnpj }})\nState: {{ $json.uf }}\nEstimated Value: R$ {{ $json.valorTotalEstimado }}\nAI Fit Score: {{ $json.fitScore }}/100 ({{ $json.estimatedCompetition }} competition)\nSummary: {{ $json.executiveSummary }}\nKey Risks: {{ $json.keyRisks }}\nRecommended Action: {{ $json.recommendedAction }}\nOfficial Link: {{ $json.pncpUrl }}",
+        "options": {}
+      },
+      "id": "4070029b-369b-4659-9d54-5bb6a655fab1",
+      "name": "Send Executive Email Brief",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        3220,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
         "documentId": {
           "__rl": true,
-          "value": "",
+          "value": "YOUR_GOOGLE_SHEET_ID",
           "mode": "id"
         },
         "sheetName": {
           "__rl": true,
-          "value": "Bids",
+          "value": "PNCP_Bids",
           "mode": "name"
         },
         "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "tender_id": "={{ $('Merge Tender & Agency Data').item.json.numeroControlePNCP }}",
-            "scope": "={{ $('Merge Tender & Agency Data').item.json.objetoCompra }}",
-            "agency_name": "={{ $('Merge Tender & Agency Data').item.json.orgaoRazaoSocial }}",
-            "agency_cnpj": "={{ $('Merge Tender & Agency Data').item.json.orgaoCnpj }}",
-            "agency_status": "={{ $('Merge Tender & Agency Data').item.json.situacaoCadastral || 'Unknown' }}",
-            "state": "={{ $('Merge Tender & Agency Data').item.json.ufSigla }}",
-            "city": "={{ $('Merge Tender & Agency Data').item.json.municipioNome }}",
-            "estimated_value_brl": "={{ $('Merge Tender & Agency Data').item.json.valorTotalEstimado }}",
-            "proposal_deadline": "={{ $('Merge Tender & Agency Data').item.json.dataEncerramentoProposta }}",
-            "days_until_deadline": "={{ $('Merge Tender & Agency Data').item.json.daysUntilDeadline }}",
-            "matched_keywords": "={{ ($('Merge Tender & Agency Data').item.json.matchedKeywords || []).join(', ') }}",
-            "ai_fit_score": "={{ $json.message?.content?.fitScore ?? $json.fitScore }}",
-            "ai_action": "={{ $json.message?.content?.recommendedAction ?? $json.recommendedAction }}",
-            "ai_summary": "={{ $json.message?.content?.executiveSummary ?? $json.executiveSummary }}",
-            "pncp_url": "={{ $('Merge Tender & Agency Data').item.json.pncpUrl }}"
-          },
-          "matchingColumns": [],
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "numeroControlePNCP"
+          ],
           "schema": []
         },
         "options": {}
       },
-      "id": "1a8ae1ec-ad4f-4f2d-b6cb-d4cedcaf0fa6",
-      "name": "Append to Bid Tracker (Google Sheets)",
+      "id": "eab74aa5-4ec8-4ca9-beda-c7e9e88c9914",
+      "name": "Upsert to Bid Tracker (Google Sheets)",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        2860,
-        620
-      ],
-      "credentials": {
-        "googleSheetsOAuth2Api": {
-          "id": "",
-          "name": "Google Sheets account"
-        }
-      }
+        3220,
+        500
+      ]
     },
     {
       "parameters": {
         "operation": "toCsv",
         "options": {
-          "fileName": "=pncp-daily-tenders-{{ $now.format('yyyy-MM-dd') }}.csv",
-          "headerRow": true
+          "fileName": "=pncp-qualified-bids-{{ $now.format('yyyy-MM-dd') }}.csv"
         }
       },
-      "id": "0e8a1c4c-ad3f-4d5f-b2ad-ab7cb5fdf9f5",
+      "id": "b0255ba5-569f-4102-9486-e17e5b4a8c18",
       "name": "Export Daily CSV Report",
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
       "position": [
-        2320,
-        740
+        3500,
+        500
       ]
     },
     {
       "parameters": {
-        "content": "## Overview & Architecture\n\nAutomated weekday pipeline for B2G sales and bid teams monitoring Brazilian federal, state, and municipal procurement notices from **PNCP**.\n\n**End-to-end flow:**\n1. Pulls fresh tenders via Apify Actor: https://apify.com/doid17/pncp-licitacoes-brazil\n2. Deduplicates by `numeroControlePNCP` and filters by minimum value, keywords, and deadline.\n3. Enriches the buying agency tax ID (`orgaoCnpj`, format `XX.XXX.XXX/XXXX-XX`) via Apify Actor: https://apify.com/doid17/brazil-cnpj-enricher\n4. Scores bid fit with OpenAI and routes high-priority tenders to Slack, Google Sheets, and a daily CSV export.",
-        "height": 300,
-        "width": 520,
-        "color": 4
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b2c7f4be-0380-433d-b7ff-ff9f1be20f65",
+              "name": "watchlistNote",
+              "value": "=Queued for weekly review (Score {{ $json.fitScore }}): {{ $json.numeroControlePNCP }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
       },
-      "id": "ef2ee8fe-bcaf-4e5e-afeb-e2ff4e9adacb",
-      "name": "Sticky Note - Overview & Architecture",
-      "type": "n8n-nodes-base.stickyNote",
+      "id": "b0e446c4-9d08-4081-b018-e6c1553361ab",
+      "name": "Queue for Weekly Watchlist",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3220,
+        640
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "4286af2e-212b-4507-ae81-6c3334c9d9b6",
+      "name": "Workflow Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
       "position": [
-        100,
-        40
+        3140,
+        780
       ]
     },
     {
       "parameters": {
-        "content": "## Setup & Credentials\n\nNo secrets are stored in this template.\n\n- **Apify API Token:** Set the `APIFY_TOKEN` environment variable in n8n (`$env.APIFY_TOKEN`). Both HTTP Request nodes send `Authorization: Bearer {{ $env.APIFY_TOKEN }}`.\n- **OpenAI:** Connect your **OpenAI account** credential in **AI Bid Fit Scorer**.\n- **Slack:** Connect your **Slack account** credential and pick a target channel in **Send Slack Bid Alert**.\n- **Google Sheets:** Connect your **Google Sheets account** credential and select your spreadsheet ID in **Append to Bid Tracker (Google Sheets)**.",
-        "height": 300,
-        "width": 520,
-        "color": 5
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C00000000",
+          "mode": "id"
+        },
+        "text": "=*PNCP Workflow Error Alert*\n*Node:* {{ $json.execution?.lastNodeExecuted || $json.error?.name || 'Fetch PNCP Tenders (Apify)' }}\n*Message:* {{ $json.execution?.error?.message || $json.error?.message || 'Upstream API timeout or error' }}\n*Time:* {{ $now.toISO() }}",
+        "otherOptions": {}
       },
-      "id": "b8aa0c4f-dd3a-4a9a-a8ca-ddb9bce9a3c5",
-      "name": "Sticky Note - Setup & Credentials",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
+      "id": "e46c0680-794d-48ed-a7e6-3afad7b00aaa",
+      "name": "Notify Ops on Failure (Slack)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
       "position": [
-        660,
-        40
-      ]
-    },
-    {
-      "parameters": {
-        "content": "## ICP Filtering & Agency Enrichment\n\n- **Configure ICP & Search Filters** centralizes state (`uf`), lookback window (`daysBack`), procurement modality codes (`6` = Electronic Reverse Auction, `8` = Direct Contracting), minimum BRL budget, keywords, and `icpSummary`.\n- **Filter by Value & Keywords** evaluates each record, computes `daysUntilDeadline`, and tags `passesPreFilter`.\n- **Matches Target ICP?** splits non-matching tenders to **Summarize Filtered Out** and sends matching tenders through **Enrich Agency CNPJ (Apify)** with fault-tolerant error handling before merging.",
-        "height": 300,
-        "width": 540,
-        "color": 6
-      },
-      "id": "c7f0c1ee-c1aa-4fad-ae7f-e6d8c7d4cfe9",
-      "name": "Sticky Note - ICP Filtering & Agency Enrichment",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        1220,
-        40
-      ]
-    },
-    {
-      "parameters": {
-        "content": "## AI Scoring & Priority Routing\n\n- **AI Bid Fit Scorer** uses structured JSON output (`jsonOutput: true`) to assess tender scope (`objetoCompra`), estimated budget (`valorTotalEstimado`), deadline, and enriched agency metadata against your `icpSummary`.\n- Returns `fitScore` (0-100), `executiveSummary`, `keyRequirements`, and `recommendedAction` (`bid`, `review`, or `skip`).\n- **High-Priority Bid? (Score >= 75)** routes top opportunities into instant Slack alerts and the bid tracking sheet.",
-        "height": 300,
-        "width": 520,
-        "color": 3
-      },
-      "id": "7ee0dbff-d6ff-4c1e-a1dc-e6a0cc3ad3d0",
-      "name": "Sticky Note - AI Scoring & Priority Routing",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        1800,
-        40
-      ]
-    },
-    {
-      "parameters": {
-        "content": "## Outputs & Customization\n\n- **Send Slack Bid Alert:** Posts formatted alerts with agency name, state, BRL budget, deadline, AI score, summary, and direct `pncpUrl`.\n- **Append to Bid Tracker (Google Sheets):** Logs qualified opportunities to the `Bids` tab for pipeline tracking.\n- **Export Daily CSV Report:** Runs in parallel after enrichment to generate a dated CSV archive of all ICP-matched tenders.\n- Customize the score threshold (`75`), weekday cron schedule (`0 7 * * 1-5`), or swap Slack/Sheets for HubSpot, Pipedrive, or Postgres.",
-        "height": 300,
-        "width": 500,
-        "color": 7
-      },
-      "id": "be6a8e8f-a0ad-4a6c-ba8e-a0e7b9ba1f1c",
-      "name": "Sticky Note - Outputs & Customization",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        2360,
-        40
+        3480,
+        780
       ]
     }
   ],
   "connections": {
-    "Schedule Trigger": {
+    "Daily Weekday Trigger (08:00)": {
+      "main": [
+        [
+          {
+            "node": "Configure ICP & Search Filters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On-Demand Search Form": {
       "main": [
         [
           {
@@ -503,6 +710,11 @@
             "node": "Fetch PNCP Tenders (Apify)",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Read Tracked Tenders (Google Sheets)",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -511,25 +723,54 @@
       "main": [
         [
           {
-            "node": "Deduplicate by Tender ID",
+            "node": "Exclude Previously Tracked",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notify Ops on Failure (Slack)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Deduplicate by Tender ID": {
+    "Read Tracked Tenders (Google Sheets)": {
       "main": [
         [
           {
-            "node": "Filter by Value & Keywords",
+            "node": "Exclude Previously Tracked",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Exclude Previously Tracked": {
+      "main": [
+        [
+          {
+            "node": "Remove Batch Duplicates",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Filter by Value & Keywords": {
+    "Remove Batch Duplicates": {
+      "main": [
+        [
+          {
+            "node": "Normalize & Evaluate ICP Rules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize & Evaluate ICP Rules": {
       "main": [
         [
           {
@@ -544,19 +785,19 @@
       "main": [
         [
           {
-            "node": "Merge Tender & Agency Data",
+            "node": "Enrich Agency CNPJ (Apify)",
             "type": "main",
             "index": 0
           },
           {
-            "node": "Enrich Agency CNPJ (Apify)",
+            "node": "Merge Tender & Agency Data",
             "type": "main",
-            "index": 0
+            "index": 1
           }
         ],
         [
           {
-            "node": "Summarize Filtered Out",
+            "node": "Audit Filtered-Out Metrics",
             "type": "main",
             "index": 0
           }
@@ -569,7 +810,7 @@
           {
             "node": "Merge Tender & Agency Data",
             "type": "main",
-            "index": 1
+            "index": 0
           }
         ]
       ]
@@ -578,10 +819,95 @@
       "main": [
         [
           {
-            "node": "AI Bid Fit Scorer",
+            "node": "AI Bid Analyst Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model (GPT-4o-mini)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Bid Analyst Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Bid Analyst Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Bid Analyst Agent": {
+      "main": [
+        [
+          {
+            "node": "Build Final Bid Intelligence Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Final Bid Intelligence Record": {
+      "main": [
+        [
+          {
+            "node": "Route by Priority Tier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Priority Tier": {
+      "main": [
+        [
+          {
+            "node": "Send Urgent Slack Alert",
             "type": "main",
             "index": 0
           },
+          {
+            "node": "Send Executive Email Brief",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Upsert to Bid Tracker (Google Sheets)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Upsert to Bid Tracker (Google Sheets)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Queue for Weekly Watchlist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert to Bid Tracker (Google Sheets)": {
+      "main": [
+        [
           {
             "node": "Export Daily CSV Report",
             "type": "main",
@@ -590,43 +916,43 @@
         ]
       ]
     },
-    "AI Bid Fit Scorer": {
+    "Workflow Error Trigger": {
       "main": [
         [
           {
-            "node": "High-Priority Bid? (Score >= 75)",
+            "node": "Notify Ops on Failure (Slack)",
             "type": "main",
             "index": 0
           }
         ]
       ]
-    },
-    "High-Priority Bid? (Score >= 75)": {
-      "main": [
-        [
-          {
-            "node": "Send Slack Bid Alert",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Append to Bid Tracker (Google Sheets)",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        []
-      ]
     }
   },
-  "active": false,
+  "pinData": {},
   "settings": {
-    "executionOrder": "v1"
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "3b5c0f2d-a4ee-4aaa-bd7e-e2ae5fe5b0ed",
+  "staticData": null,
+  "tags": [
+    {
+      "name": "AI Agent"
+    },
+    {
+      "name": "Sales & Leads"
+    },
+    {
+      "name": "Public Procurement"
+    },
+    {
+      "name": "Brazil"
+    },
+    {
+      "name": "Apify"
+    }
+  ],
   "meta": {
     "templateCredsSetupCompleted": false
-  },
-  "pinData": {},
-  "tags": []
+  }
 }

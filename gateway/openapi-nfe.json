@@ -1,0 +1,87 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Brazil NFe XML Parser",
+    "description": "Stateless, XXE-safe parser for Brazilian NF-e 4.00, NFC-e and CT-e XMLs (including 2026 Tax Reform IBS/CBS/IS fields), CSV item export, and 44-digit Mod-11 Access Key validator.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://br-data.diogocrespi.site"
+    }
+  ],
+  "paths": {
+    "/v1/nfe/validate-key/{key}": {
+      "get": {
+        "operationId": "validateAccessKey",
+        "summary": "Validate 44-digit Fiscal Access Key",
+        "description": "Validates Mod-11 check digit and issuer CNPJ of any 44-digit Brazilian fiscal key (NF-e 55, NFC-e 65, CT-e 57, MDF-e 58) and decodes UF, issue month, model, series and number.",
+        "tags": ["Access Key"],
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "description": "44-digit Brazilian fiscal access key",
+            "schema": {
+              "type": "string",
+              "example": "35261233000167000101550010000001231123456780"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Decoded access key and Mod-11 validation result",
+            "content": { "application/json": { "schema": { "type": "object" } } }
+          }
+        }
+      }
+    },
+    "/v1/nfe/parse": {
+      "post": {
+        "operationId": "parseFiscalXml",
+        "summary": "Parse NF-e / NFC-e / CT-e XML",
+        "description": "Parses Brazilian NF-e 4.00, NFC-e or CT-e XML to normalized JSON or CSV. Extracts issuer, recipient, items (NCM, CFOP, ICMS/IPI/PIS/COFINS + IBS/CBS/IS), totals, payments, protocol and consistency warnings.",
+        "tags": ["XML Parser"],
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "description": "Output format: json (default) or csv",
+            "schema": { "type": "string", "example": "json" }
+          },
+          {
+            "name": "includeItems",
+            "in": "query",
+            "required": false,
+            "description": "Include line items array (default true)",
+            "schema": { "type": "boolean", "example": true }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["xml"],
+                "properties": {
+                  "xml": { "type": "string" },
+                  "format": { "type": "string" },
+                  "includeItems": { "type": "boolean" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Normalized JSON fiscal document or CSV",
+            "content": { "application/json": { "schema": { "type": "object" } } }
+          }
+        }
+      }
+    }
+  }
+}

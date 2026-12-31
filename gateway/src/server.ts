@@ -9,6 +9,15 @@ import { searchPncp } from './engines/pncp.js';
 import { searchGupy } from './engines/gupy.js';
 import { searchQuintoAndar } from './engines/quintoandar.js';
 import { fetchJobs } from './engines/jobs.js';
+import { itemsToCsv, parseFiscalXml, validateAndDecodeAccessKey } from './engines/nfe.js';
+import {
+    calculateBrazilBusinessDays,
+    calculateMonetaryCorrection,
+    fetchBcbIndicatorsSnapshot,
+    fetchBcbPtax,
+    fetchBcbSeries,
+    getBrazilNationalHolidays,
+} from './engines/bcb.js';
 
 const API_KEY_HEADER = 'x-api-key';
 const RAPIDAPI_PROXY_SECRET_HEADER = 'x-rapidapi-proxy-secret';
@@ -36,10 +45,18 @@ export async function buildServer(opts: BuildServerOptions = {}): Promise<Fastif
     const app = Fastify({
         logger: { level: pinoLevel },
         trustProxy: true,
+        bodyLimit: 1_048_576, // 1 MiB max body (protects XML parser & JSON payloads)
         // `example` is an OpenAPI doc keyword, not a JSON-Schema validation one;
         // register it as a no-op so ajv strict mode keeps it in the spec instead of throwing.
         ajv: { customOptions: { keywords: ['example'] } },
     });
+
+    // Accept raw XML payloads directly on /v1/nfe/parse in addition to JSON { xml: "..." }
+    for (const mime of ['application/xml', 'text/xml', 'text/plain']) {
+        app.addContentTypeParser(mime, { parseAs: 'string', bodyLimit: 1_048_576 }, (_req, body, done) => {
+            done(null, body);
+        });
+    }
 
     // ---------------------------------------------------------------- OpenAPI
     await app.register(swagger, {
@@ -68,6 +85,8 @@ export async function buildServer(opts: BuildServerOptions = {}): Promise<Fastif
                 { name: 'gupy', description: 'Tech & corporate job postings' },
                 { name: 'quintoandar', description: 'Rental & sale real-estate listings' },
                 { name: 'jobs', description: 'Freelance projects (Workana + 99Freelas)' },
+                { name: 'nfe', description: 'Brazilian fiscal XML parser (NF-e, NFC-e, CT-e + IBS/CBS) & 44-digit key validator' },
+                { name: 'bcb', description: 'Central Bank of Brazil (Selic, IPCA, IGP-M, CDI, PTAX), monetary correction & business days' },
                 { name: 'meta', description: 'Health & usage' },
             ],
         },
@@ -164,7 +183,7 @@ export async function buildServer(opts: BuildServerOptions = {}): Promise<Fastif
                         properties: {
                             status: { type: 'string', example: 'ok' },
                             uptimeSeconds: { type: 'number', example: 123.4 },
-                            sources: { type: 'array', items: { type: 'string' }, example: ['cnpj', 'pncp', 'gupy', 'quintoandar', 'jobs'] },
+                            sources: { type: 'array', items: { type: 'string' }, example: ['cnpj', 'pncp', 'gupy', 'quintoandar', 'jobs', 'nfe', 'bcb'] },
                             timestamp: { type: 'string', example: '2026-12-29T18:00:00.000Z' },
                         },
                     },
@@ -174,7 +193,7 @@ export async function buildServer(opts: BuildServerOptions = {}): Promise<Fastif
         async () => ({
             status: 'ok',
             uptimeSeconds: Number(process.uptime().toFixed(1)),
-            sources: ['cnpj', 'pncp', 'gupy', 'quintoandar', 'jobs'],
+            sources: ['cnpj', 'pncp', 'gupy', 'quintoandar', 'jobs', 'nfe', 'bcb'],
             timestamp: new Date().toISOString(),
         }),
     );
@@ -454,6 +473,303 @@ export async function buildServer(opts: BuildServerOptions = {}): Promise<Fastif
                 category: req.query.category,
                 page: req.query.page !== undefined ? Number(req.query.page) : undefined,
             }),
+    );
+
+    // ------------------------------------------------------------- /v1/nfe/validate-key/:key
+    app.get<{ Params: { key: string } }>(
+        '/v1/nfe/validate-key/:key',
+        {
+            schema: {
+                tags: ['nfe'],
+                summary: 'Validate & decode a 44-digit Brazilian fiscal Access Key (NF-e / NFC-e / CT-e / MDF-e)',
+                description:
+                    'Validates the Mod-11 check digit and issuer CNPJ of any 44-digit Brazilian electronic invoice access key '
+                    + 'and decodes state (UF), issue month, model, series, document number and emission type.',
+                params: {
+                    type: 'object',
+                    required: ['key'],
+                    properties: {
+                        key: {
+                            type: 'string',
+                            description: '44-digit access key (spaces/punctuation ignored)',
+                            example: '35261233000167000101550010000001231000000124',
+                        },
+                    },
+                },
+                response: {
+                    200: { type: 'object', additionalProperties: true },
+                    401: errorResponse,
+                },
+            },
+        },
+        async (req) => validateAndDecodeAccessKey(req.params.key),
+    );
+
+    // ------------------------------------------------------------- /v1/nfe/parse
+    app.post<{
+        Querystring: { format?: 'json' | 'csv'; includeItems?: boolean };
+        Body: string | { xml?: string; format?: 'json' | 'csv'; includeItems?: boolean };
+    }>(
+        '/v1/nfe/parse',
+        {
+            schema: {
+                tags: ['nfe'],
+                summary: 'Parse Brazilian NF-e / NFC-e / CT-e XML to normalized JSON or CSV (stateless, XXE-safe)',
+                description:
+                    'Accepts raw XML (application/xml or text/xml) or JSON `{ "xml": "..." }`. '
+                    + 'Extracts identification, issuer, recipient, items (NCM/CFOP/ICMS/IPI/PIS/COFINS + 2026 Tax Reform IBS/CBS/IS), '
+                    + 'totals, payments, transport, protocol, Mod-11 key validation and consistency warnings. '
+                    + 'Zero fiscal data is persisted.',
+                querystring: {
+                    type: 'object',
+                    properties: {
+                        format: { type: 'string', enum: ['json', 'csv'], default: 'json' },
+                        includeItems: { type: 'boolean', default: true },
+                    },
+                },
+                response: {
+                    200: { type: ['object', 'string'], additionalProperties: true },
+                    400: errorResponse,
+                    401: errorResponse,
+                },
+            },
+        },
+        async (req, reply) => {
+            let xml = '';
+            let format: 'json' | 'csv' = req.query.format ?? 'json';
+            let includeItems = req.query.includeItems !== false;
+
+            if (typeof req.body === 'string') {
+                xml = req.body;
+            } else if (req.body && typeof req.body === 'object') {
+                xml = typeof req.body.xml === 'string' ? req.body.xml : '';
+                if (req.body.format === 'csv' || req.body.format === 'json') format = req.body.format;
+                if (typeof req.body.includeItems === 'boolean') includeItems = req.body.includeItems;
+            }
+
+            if (!xml.trim()) {
+                return reply.code(400).send({
+                    error: 'bad_request',
+                    message: 'Missing XML payload. Send raw XML (Content-Type: application/xml) or JSON { "xml": "<nfeProc>...</nfeProc>" }.',
+                });
+            }
+
+            const parsed = parseFiscalXml(xml, { includeItems: format === 'csv' ? true : includeItems });
+            if (format === 'csv') {
+                const items = Array.isArray(parsed.items) ? (parsed.items as Array<Record<string, unknown>>) : [];
+                const csv = itemsToCsv(typeof parsed.accessKey === 'string' ? parsed.accessKey : null, items);
+                reply.header('Content-Type', 'text/csv; charset=utf-8');
+                return csv;
+            }
+            return parsed;
+        },
+    );
+
+    // ------------------------------------------------------------- /v1/bcb/indicators
+    app.get(
+        '/v1/bcb/indicators',
+        {
+            schema: {
+                tags: ['bcb'],
+                summary: 'Consolidated Brazil macro snapshot (Selic, IPCA, IGP-M, INPC, CDI, PTAX USD/BRL)',
+                description:
+                    'Returns the latest official Central Bank of Brazil (BCB) indicators and 12-month compounded inflation rates in a single call.',
+                response: {
+                    200: { type: 'object', additionalProperties: true },
+                    401: errorResponse,
+                },
+            },
+        },
+        async () => fetchBcbIndicatorsSnapshot(),
+    );
+
+    // ------------------------------------------------------------- /v1/bcb/series/:indicator
+    app.get<{
+        Params: { indicator: string };
+        Querystring: { startDate?: string; endDate?: string; last?: number };
+    }>(
+        '/v1/bcb/series/:indicator',
+        {
+            schema: {
+                tags: ['bcb'],
+                summary: 'Historical Central Bank of Brazil (SGS) macroeconomic series',
+                description:
+                    'Queries official BCB SGS series by slug (selic, selic_mensal, selic_diaria, ipca, ipca_15, igpm, inpc, cdi, cdi_mensal, tr) or numeric SGS code.',
+                params: {
+                    type: 'object',
+                    required: ['indicator'],
+                    properties: {
+                        indicator: { type: 'string', example: 'ipca' },
+                    },
+                },
+                querystring: {
+                    type: 'object',
+                    properties: {
+                        startDate: { type: 'string', description: 'YYYY-MM-DD', example: '2026-01-01' },
+                        endDate: { type: 'string', description: 'YYYY-MM-DD', example: '2026-12-01' },
+                        last: { type: 'integer', minimum: 1, maximum: 120, default: 12 },
+                    },
+                },
+                response: {
+                    200: { type: 'object', additionalProperties: true },
+                    400: errorResponse,
+                    401: errorResponse,
+                },
+            },
+        },
+        async (req) =>
+            fetchBcbSeries({
+                indicator: req.params.indicator,
+                startDate: req.query.startDate,
+                endDate: req.query.endDate,
+                last: req.query.last !== undefined ? Number(req.query.last) : undefined,
+            }),
+    );
+
+    // ------------------------------------------------------------- /v1/bcb/ptax
+    app.get<{
+        Querystring: { currency?: string; date?: string; startDate?: string; endDate?: string };
+    }>(
+        '/v1/bcb/ptax',
+        {
+            schema: {
+                tags: ['bcb'],
+                summary: 'Official Central Bank of Brazil PTAX exchange rate (USD, EUR, GBP, etc. vs BRL)',
+                description:
+                    'Fetches official BCB PTAX closing buy/sell rates for a specific date (with automatic fallback to previous business day) or a date range.',
+                querystring: {
+                    type: 'object',
+                    properties: {
+                        currency: { type: 'string', default: 'USD', example: 'USD' },
+                        date: { type: 'string', description: 'YYYY-MM-DD', example: '2026-12-29' },
+                        startDate: { type: 'string', description: 'YYYY-MM-DD (range mode)' },
+                        endDate: { type: 'string', description: 'YYYY-MM-DD (range mode)' },
+                    },
+                },
+                response: {
+                    200: { type: 'object', additionalProperties: true },
+                    400: errorResponse,
+                    401: errorResponse,
+                },
+            },
+        },
+        async (req) =>
+            fetchBcbPtax({
+                currency: req.query.currency,
+                date: req.query.date,
+                startDate: req.query.startDate,
+                endDate: req.query.endDate,
+            }),
+    );
+
+    // ------------------------------------------------------------- /v1/bcb/monetary-correction
+    app.get<{
+        Querystring: {
+            amount: number;
+            index?: string;
+            startDate: string;
+            endDate: string;
+            interestMonthlyPct?: number;
+            interestMode?: 'simple' | 'compound';
+        };
+    }>(
+        '/v1/bcb/monetary-correction',
+        {
+            schema: {
+                tags: ['bcb'],
+                summary: 'Brazilian monetary correction calculator (IPCA, IGP-M, INPC, Selic, CDI, TR) + optional interest',
+                description:
+                    'Compounds an original BRL amount across an official Central Bank of Brazil monthly index between startDate and endDate, with optional monthly simple or compound interest and auditable monthly breakdown.',
+                querystring: {
+                    type: 'object',
+                    required: ['amount', 'startDate', 'endDate'],
+                    properties: {
+                        amount: { type: 'number', example: 10000 },
+                        index: { type: 'string', enum: ['ipca', 'igpm', 'inpc', 'selic', 'cdi', 'tr'], default: 'ipca' },
+                        startDate: { type: 'string', description: 'YYYY-MM-DD', example: '2026-01-01' },
+                        endDate: { type: 'string', description: 'YYYY-MM-DD', example: '2026-11-30' },
+                        interestMonthlyPct: { type: 'number', minimum: 0, maximum: 50, default: 0, example: 1 },
+                        interestMode: { type: 'string', enum: ['simple', 'compound'], default: 'simple' },
+                    },
+                },
+                response: {
+                    200: { type: 'object', additionalProperties: true },
+                    400: errorResponse,
+                    401: errorResponse,
+                },
+            },
+        },
+        async (req) =>
+            calculateMonetaryCorrection({
+                amount: Number(req.query.amount),
+                index: req.query.index ?? 'ipca',
+                startDate: req.query.startDate,
+                endDate: req.query.endDate,
+                interestMonthlyPct:
+                    req.query.interestMonthlyPct !== undefined ? Number(req.query.interestMonthlyPct) : undefined,
+                interestMode: req.query.interestMode,
+            }),
+    );
+
+    // ------------------------------------------------------------- /v1/bcb/business-days
+    app.get<{
+        Querystring: {
+            startDate?: string;
+            endDate?: string;
+            addDays?: number;
+            year?: number;
+            includeAnbima?: boolean;
+        };
+    }>(
+        '/v1/bcb/business-days',
+        {
+            schema: {
+                tags: ['bcb'],
+                summary: 'Brazilian business days calculator & national/ANBIMA banking holidays',
+                description:
+                    'List Brazilian national/ANBIMA holidays for a `year`, count business days between `startDate` and `endDate`, or shift `startDate` by `addDays` business days.',
+                querystring: {
+                    type: 'object',
+                    properties: {
+                        startDate: { type: 'string', description: 'YYYY-MM-DD', example: '2026-12-20' },
+                        endDate: { type: 'string', description: 'YYYY-MM-DD', example: '2027-01-10' },
+                        addDays: { type: 'integer', description: 'Add N business days to startDate', example: 5 },
+                        year: { type: 'integer', minimum: 1990, maximum: 2100, description: 'Return holiday calendar for year' },
+                        includeAnbima: { type: 'boolean', default: true, description: 'Include Carnaval & Corpus Christi (ANBIMA/Febraban)' },
+                    },
+                },
+                response: {
+                    200: { type: 'object', additionalProperties: true },
+                    400: errorResponse,
+                    401: errorResponse,
+                },
+            },
+        },
+        async (req, reply) => {
+            const includeAnbima = req.query.includeAnbima !== false;
+            if (req.query.year !== undefined && !req.query.startDate) {
+                const year = Number(req.query.year);
+                const holidays = getBrazilNationalHolidays(year, includeAnbima);
+                return {
+                    year,
+                    calendar: includeAnbima ? 'brazil_banking_anbima' : 'brazil_national_statutory',
+                    count: holidays.length,
+                    holidays,
+                };
+            }
+            if (!req.query.startDate) {
+                return reply.code(400).send({
+                    error: 'bad_request',
+                    message: 'Provide either "year" (holiday list) or "startDate" with "endDate" or "addDays".',
+                });
+            }
+            return calculateBrazilBusinessDays({
+                startDate: req.query.startDate,
+                endDate: req.query.endDate,
+                addDays: req.query.addDays !== undefined ? Number(req.query.addDays) : undefined,
+                includeAnbima,
+            });
+        },
     );
 
     // Expose the raw OpenAPI document at /openapi.json only when docs are enabled
